@@ -1,7 +1,5 @@
 extends VBoxContainer
-@onready var year_dropdown: OptionButton = $DropdownBoxContainer/AgeDrowpdownBoxContainer/YearDropdown
-@onready var month_dropdown: OptionButton = $DropdownBoxContainer/AgeDrowpdownBoxContainer/MonthDropdown
-@onready var day_dropdown: OptionButton = $DropdownBoxContainer/AgeDrowpdownBoxContainer/DayDropdown
+
 @export var day_line_edit: LineEdit
 @export var month_line_edit: LineEdit 
 @export var year_line_edit: LineEdit 
@@ -13,87 +11,76 @@ var _selected_year:int = -1
 var _selected_month:int = -1
 var _selected_day:int = -1
 var _current_date : Dictionary
-
+var error_color: Color = Color.from_string("cb2d22",Color.PURPLE)
 
 func _ready() -> void:
 	_current_date = Time.get_date_dict_from_system()
-	_create_year_dropdown()
-	_create_month_dropdown()
-	_create_day_dropdown()
-	year_dropdown.select(-1)
-	month_dropdown.select(-1)
-	day_dropdown.select(-1)
 	error_label.visible = false
-	day_line_edit.text_submitted.connect(func(_text): month_line_edit.grab_focus())
-	month_line_edit.text_submitted.connect(func(_text): year_line_edit.grab_focus())
-	year_line_edit.text_submitted.connect(func(_text): confirm.grab_focus(true))
-func _create_year_dropdown() -> void:
-	year_dropdown.clear()
-	for year in range(_current_date.year,1899,-1):
-		year_dropdown.add_item(str(year))
+	day_line_edit.text_submitted.connect(_day_submitted)
+	month_line_edit.text_submitted.connect(_month_submitted)
+	year_line_edit.text_submitted.connect(func(_text): confirm.pressed.emit())
 
 
-func _create_month_dropdown() -> void:
-	month_dropdown.clear()
-	var end_month= 12 
-	if _selected_year == _current_date.year:
-		end_month = _current_date.month
-	for month in end_month:
-		var opt_zero: String = "0" if month < 9 else ""
-		month_dropdown.add_item(opt_zero + str(month+1))
-	if _selected_month >= month_dropdown.item_count:
-		_selected_month = -1
-	month_dropdown.select(_selected_month)
+func _day_submitted(_text: String) -> void:
+	month_line_edit.grab_focus()
+
+
+func _month_submitted(_text: String) -> void:
+	year_line_edit.grab_focus()
 	
 	
-func _create_day_dropdown() -> void:
-	day_dropdown.clear()
-	var days = 31
-	if _selected_year == _current_date.year and _selected_month+1 == _current_date.month:
-		days = _current_date.day
-	elif _selected_month >= 0:
-		days = days_in_month[_selected_month]
-		
-	for day in days:
-		var opt_zero: String = "0" if day < 9 else ""
-		day_dropdown.add_item(opt_zero + str(day+1))
-		##handle leap years
-	if _selected_month == 1 && _is_leap_year(_selected_year):
-		day_dropdown.add_item(str(29)) 
-		
-	if _selected_day >= day_dropdown.item_count:
-		_selected_day = -1
-	day_dropdown.select(_selected_day)
-		
-
 func _is_leap_year(year:int) -> bool:
 	return ((year % 4 == 0) && (year % 100 != 0)) || (year % 400 == 0)
 	
-func _check_hide_error_label() -> void:
-	if _selected_year >= 0 and _selected_month >= 0 and _selected_day >= 0:
-		error_label.visible = false  
-
+	
 func _check_date_valid() -> bool:
-	if 1900 > _selected_year or _selected_year > _current_date.year:
-		return false
+	var res = true
+	if _check_day_valid():
+		day_line_edit.remove_theme_color_override("font_color")
+	else:
+		res = false
+	if _check_month_valid():
+		month_line_edit.remove_theme_color_override("font_color")
+	else:
+		res = false
+	if _check_year_valid():
+		year_line_edit.remove_theme_color_override("font_color")
+	else:
+		res = false
 		
-	var max_month:int = 12 if _selected_year != _current_date.year else _current_date.month
-	if _selected_month < 1 or _selected_month > max_month:	
-		return false
-		
-	var max_day: int = days_in_month[_selected_month-1]
+	if res:
+		error_label.visible = false
+	return res
+
+
+func _check_day_valid() -> bool:
+	var max_day: int = days_in_month[_selected_month-1] if _selected_month in range(1,12) else 31
 	if _is_leap_year(_selected_year) and _selected_month == 2:
 		max_day+=1
 	if _selected_year == _current_date.year and _selected_month == _current_date.month:
 		max_day = _current_date.day
 	if _selected_day < 1 or _selected_day > max_day:
+		day_line_edit.add_theme_color_override("font_color",error_color)
 		return false
-		
 	return true
 	
 
+func _check_month_valid() -> bool:
+	var max_month:int = 12 if _selected_year != _current_date.year else _current_date.month
+	if _selected_month < 1 or _selected_month > max_month:	
+		month_line_edit.add_theme_color_override("font_color",error_color)
+		return false
+	return true
+
+
+func _check_year_valid() -> bool:
+	if 1900 > _selected_year or _selected_year > _current_date.year:
+		year_line_edit.add_theme_color_override("font_color",error_color)
+		return false
+	return true
+
+
 func _on_confirm_pressed() -> void:
-	
 	if !_check_date_valid():
 		error_label.visible = true
 	else:
@@ -118,47 +105,31 @@ func _on_confirm_pressed() -> void:
 		GameSettings.set_age_group(age_group)
 		SaveManager._save_age_group()
 		UINavigator.force_back()
-		
-
-func _on_year_dropdown_item_selected(index: int) -> void:
-	var year_text = year_dropdown.get_item_text(index)
-	_selected_year = int(year_text)
-	_create_month_dropdown()
-	_create_day_dropdown()
-	_check_hide_error_label()
 
 
-func _on_month_dropdown_item_selected(index: int) -> void:
-	Logging.logMessage("Month selected! Index: " + str(index))
-	_selected_month = index
-	_create_day_dropdown()
-	_check_hide_error_label()
-
-
-func _on_day_dropdown_item_selected(index: int) -> void:
-	_selected_day = index
-	_check_hide_error_label()
-
-
-func _on_year_line_edit_text_changed(new_text: String) -> void:
-	error_label.visible = false
-	if new_text.is_valid_int() and new_text.length() == 4:
-		_selected_year = int(new_text)
+func _on_day_line_edit_text_changed(new_text: String) -> void:	
+	day_line_edit.remove_theme_color_override("font_color")
+	if new_text.is_valid_int() and (new_text.length() == 1 or new_text.length() == 2):
+		_selected_day = int(new_text)
+		if new_text.length() == 2:
+			day_line_edit.text_submitted.emit(new_text)
 	else:
-		_selected_year = 0
+		_selected_day = 0
 
 
 func _on_month_line_edit_text_changed(new_text: String) -> void:
-	error_label.visible = false
+	month_line_edit.remove_theme_color_override("font_color")	
 	if new_text.is_valid_int() and (new_text.length() == 1 or new_text.length() == 2):
 		_selected_month = int(new_text)
+		if new_text.length() == 2:
+			month_line_edit.text_submitted.emit(new_text)
 	else:
 		_selected_month = 0
-
-
-func _on_day_line_edit_text_changed(new_text: String) -> void:
-	error_label.visible = false
-	if new_text.is_valid_int() and (new_text.length() == 1 or new_text.length() == 2):
-		_selected_day = int(new_text)
+	
+	
+func _on_year_line_edit_text_changed(new_text: String) -> void:
+	year_line_edit.remove_theme_color_override("font_color")
+	if new_text.is_valid_int() and new_text.length() <= 4:
+		_selected_year = int(new_text)
 	else:
-		_selected_day = 0
+		_selected_year = 0
