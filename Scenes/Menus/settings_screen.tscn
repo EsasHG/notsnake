@@ -9,7 +9,6 @@
 [ext_resource type="Script" uid="uid://bxl2hwwcycl0s" path="res://Scripts/audio_button.gd" id="5_64y2j"]
 [ext_resource type="Texture2D" uid="uid://dk1jjkosknlgo" path="res://Assets/UI/options_icons_etc/musicnote_1_white.png" id="5_nfl8x"]
 [ext_resource type="Texture2D" uid="uid://cujin12teacdj" path="res://Assets/UI/options_icons_etc/speaker_3_white.png" id="8_2b6r5"]
-[ext_resource type="Script" uid="uid://b4ycndggj8ni0" path="res://Scenes/Menus/ad_removal_button.gd" id="11_q2fcu"]
 [ext_resource type="Texture2D" uid="uid://n0icqrejpobn" path="res://Assets/UI/options_icons_etc/speaker_off_2.png" id="11_whg11"]
 [ext_resource type="Texture2D" uid="uid://1c7arj57sx2i" path="res://Assets/UI/Google Branding/Play Games/games_achievements_white.png" id="12_2b6r5"]
 [ext_resource type="StyleBox" uid="uid://cur2omqlkol8p" path="res://Assets/Styles/normal_button_stylebox_flat.tres" id="12_qwjhj"]
@@ -314,17 +313,6 @@ theme_override_styles/normal = SubResource("StyleBoxEmpty_qwjhj")
 text = "Version: 0.12.6"
 horizontal_alignment = 1
 script = ExtResource("13_64y2j")
-
-[node name="PurchaseAdRemoval" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=621316118]
-custom_minimum_size = Vector2(130, 50)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-mouse_filter = 1
-theme = ExtResource("1_nfl8x")
-theme_override_styles/normal = ExtResource("12_qwjhj")
-text = "PURCHASE_AD_REMOVAL"
-script = ExtResource("11_q2fcu")
 
 [node name="SoundSettings" type="VBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer" unique_id=538412410]
 visible = false
