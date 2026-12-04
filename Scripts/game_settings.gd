@@ -71,8 +71,8 @@ enum VIEWPORT_MODE {PORTRAIT, LANDSCAPE}
 var viewport_mode:VIEWPORT_MODE = VIEWPORT_MODE.LANDSCAPE
 
 var currentMap :String
-var sfxVol = linear_to_db(0.8)
-var musicVol = linear_to_db(0.8)
+var sfxVol = 0.8
+var musicVol = 0.8
 var musicMuted : bool = false
 var sfxMuted : bool = false
 var userAuthenticated = false
@@ -218,13 +218,11 @@ func _do_deferred_setup():
 	if(is_instance_valid(button)):
 		button.toggled.connect(_on_music_mute_toggled)
 		button.set_pressed_no_signal(musicMuted)
-	setMusicVol(musicVol)
 	
 	button = get_tree().root.find_child("SFXMute", true, false)
 	if(is_instance_valid(button)):
 		button.toggled.connect(_on_sfx_mute_toggled)
 		button.set_pressed_no_signal(sfxMuted)
-	setSFXVol(sfxVol)
 		
 	game_startup_loading_screen = get_tree().root.find_child("SceneTransition",true,false)
 	deferred_setup_complete = true
@@ -405,10 +403,11 @@ func getCurrentMapHighScore():
 func setMusicVol(in_vol : float):
 	musicVol = in_vol
 	if musicVol <= 0:
-		AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"),true)
+		AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"),true)
 	else:
-		AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"),false)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"),musicVol)
+		AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"),false)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"),linear_to_db(musicVol))
+	
 	
 func setSFXVol(in_vol : float):
 	sfxVol = in_vol
@@ -416,25 +415,23 @@ func setSFXVol(in_vol : float):
 		AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"),true)
 	else:
 		AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"),false)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"),sfxVol)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"),linear_to_db(sfxVol))
 
 
 func setMusicMuted(muted:bool):
-	Logging.logMessage("Setting music muted to " + str(muted))
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"),muted)
 	musicMuted = muted
-	if musicMuted: 
-		musicVol = 0
-	setMusicVol(musicVol)
+	#if musicMuted: 
+		#musicVol = 0
+	#setMusicVol(musicVol)
 
 
 func setSFXMuted(muted:bool):
-	Logging.logMessage("Setting sfx muted to " + str(muted))
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"),muted)
 	sfxMuted = muted
-	if sfxMuted: 
-		sfxVol = 0
-	setSFXVol(sfxVol)
+	#if sfxMuted: 
+		#sfxVol = 0
+	#setSFXVol(sfxVol)
 
 
 func setControls(hold:bool):

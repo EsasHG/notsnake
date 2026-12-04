@@ -38,7 +38,9 @@ func update_size() -> void:
 	
 	if not is_instance_valid(child):
 		child = get_child(0) as Control
-	var desired_size_y:float = child.size.y + padding
+	var margin_top = get_theme_stylebox("panel").get_margin(SIDE_TOP) 
+	var margin_bot = get_theme_stylebox("panel").get_margin(SIDE_BOTTOM)
+	var desired_size_y:float = child.size.y + padding + margin_bot + margin_top
 	if desired_size_y < min_size_y:
 		desired_size_y = min_size_y 
 	custom_minimum_size.y =  desired_size_y if desired_size_y < max_y else max_y

@@ -4,6 +4,8 @@ extends Node
 
 signal _files_loaded(success:bool)
 signal game_saved(success:bool,to_cloud:bool)
+signal age_group_saved(success:bool)
+signal cloud_settings_saved(success:bool)
 
 const SETTINGS_FILE = "settings.save"
 const SCORES_FILE = "savegame.save"
@@ -15,6 +17,8 @@ const CONFLICT_POPUP = preload("uid://chylx0i6w8on4")
 const POPUP_MENU = preload("uid://chupiwnqy5234")
 
 var cloud_save_enabled = true
+var last_cloud_save = 0
+var last_cloud_load = 0
 
 var _conflict : PlayGamesSnapshotConflict = null
 var _force_cloudsave_reload : bool = true
@@ -48,14 +52,18 @@ func _save_cloud_settings() -> void:
 	}
 	var save_bytes = var_to_bytes(saveJson)
 	var save_file = FileAccess.open(CLOUD_SETTINGS_FILE, FileAccess.WRITE)
-	save_file.store_buffer(save_bytes)
+	var saved: bool = save_file.store_buffer(save_bytes)
+	if !saved:
+		Logging.logMessage("Error saving cloud settings: " + error_string(save_file.get_error()))
+	cloud_settings_saved.emit(saved)
 
 
 func _load_cloud_settings() -> void:
 	var save_file = FileAccess.open(CLOUD_SETTINGS_FILE, FileAccess.READ)
 	if save_file == null:
 		Logging.error("Could not open file: " + CLOUD_SETTINGS_FILE + ". Error: " + error_string(FileAccess.get_open_error()))
-		cloud_save_enabled = true
+		cloud_save_enabled = false
+		_save_cloud_settings()
 	else:
 		var buffer = save_file.get_buffer(save_file.get_length())
 		var node_data : Dictionary = bytes_to_var(buffer)
@@ -70,9 +78,12 @@ func _save_age_group() -> void:
 	}
 	var save_bytes = var_to_bytes(saveJson)
 	var save_file = FileAccess.open(AGE_GROUP_FILE, FileAccess.WRITE)
-	save_file.store_buffer(save_bytes)
+	var saved: bool = save_file.store_buffer(save_bytes)
+	if !saved:
+		Logging.logMessage("Error saving age group: " + error_string(save_file.get_error()))
+	age_group_saved.emit(saved)
 	
-	
+
 func _load_age_group() -> bool:
 	var save_file = FileAccess.open(AGE_GROUP_FILE, FileAccess.READ)
 	if save_file == null:
@@ -84,11 +95,17 @@ func _load_age_group() -> bool:
 		GameSettings.set_age_group(node_data["age_group"])
 		return true
 
+
 func create_cloud_save() -> void:
 	cloud_save_enabled = true
 	_save_cloud_settings()
 	save_game()
 
+
+func disable_cloud_saves() -> void:
+	cloud_save_enabled = false
+	_save_cloud_settings()
+	
 
 func show_cloud_saves() -> void:
 	if GameSettings.userAuthenticated:
@@ -111,14 +128,14 @@ func load_game() -> bool:
 
 func save_game() -> void:
 	if cloud_save_enabled:
-		if not _save_to_cloud():
-			_save_to_local()
+		_save_to_cloud()
 	else:
 		_save_to_local()
 
 
 func _delete_saves() -> void:
-	snapshotClient.delete_snapshot(_save_file_name)
+	if cloud_save_enabled:
+		snapshotClient.delete_snapshot(_save_file_name)
 	DirAccess.remove_absolute(SETTINGS_FILE)
 	DirAccess.remove_absolute(SCORES_FILE)
 	DirAccess.remove_absolute(UNLOCKS_FILE)
@@ -130,6 +147,7 @@ func _load_from_cloud() -> bool:
 	if snapshotClient:
 		snapshotClient.load_snapshots(_force_cloudsave_reload)
 		_force_cloudsave_reload = false
+		last_cloud_load = Time.get_ticks_msec()
 		return true
 	else:
 		Logging.error("snapshotClient is unavaliable! Could not load save file from snapshotClient.")
@@ -156,8 +174,8 @@ func _load_from_local() -> bool:
 
 func _get_settings_save_content() -> Dictionary:
 	var settings = {
-		"musicVol" = db_to_linear(GameSettings.musicVol), 
-		"sfxVol" = db_to_linear(GameSettings.sfxVol), 
+		"musicVol" = GameSettings.musicVol, 
+		"sfxVol" = GameSettings.sfxVol, 
 		"musicMuted" = GameSettings.musicMuted, 
 		"sfxMuted" = GameSettings.sfxMuted, 
 		"controls" = GlobalInputMap.Player_Controls_Selected[0],
@@ -174,27 +192,28 @@ func _get_settings_save_content() -> Dictionary:
 
 func _set_settings_save_content(node_data: Dictionary) -> void: 
 	if node_data.has("sfxVol"):
-		GameSettings.sfxVol = linear_to_db(node_data["sfxVol"])
+		GameSettings.setSFXVol(node_data["sfxVol"])
 	else:
 		Logging.error("Could not load SFX volume from save file!")
-		GameSettings.sfxVol = linear_to_db(0.8)
+		GameSettings.setSFXVol(0.8)
+		
 	if node_data.has("musicVol"):
-		GameSettings.musicVol = linear_to_db(node_data["musicVol"])
+		GameSettings.setMusicVol(node_data["musicVol"])
 	else:
 		Logging.error("Could not load music volume from save file!")
-		GameSettings.musicVol = linear_to_db(0.8)
+		GameSettings.setMusicVol(0.8)
+		
 	if node_data.has("sfxMuted"):
-		GameSettings.sfxMuted = node_data["sfxMuted"]
+		GameSettings.setSFXMuted(node_data["sfxMuted"])
 	else:
 		Logging.error("Could not load SFX muted from save file!")
-		GameSettings.sfxMuted = false
-	GameSettings.setSFXMuted(GameSettings.sfxMuted)
+		GameSettings.setSFXMuted(false)
+		
 	if node_data.has("musicMuted"):
-		GameSettings.musicMuted = node_data["musicMuted"]
+		GameSettings.setMusicMuted(node_data["musicMuted"])
 	else:
 		Logging.error("Could not load music muted from save file!")
-		GameSettings.musicMuted = false
-	GameSettings.setMusicMuted(GameSettings.musicMuted)
+		GameSettings.setMusicMuted(false)
 	if node_data.has("controls"):
 		GameSettings.setControls(node_data["controls"])
 	else:
@@ -202,13 +221,13 @@ func _set_settings_save_content(node_data: Dictionary) -> void:
 	if node_data.has("language"):
 		GameSettings.language = node_data["language"]
 		TranslationServer.set_locale(GameSettings.language)
+		
 	if node_data.has("dog"):
 		if not GlobalInputMap.dogs.has(node_data["dog"]):
 			Logging.error("Invalid dog found in save file: " + node_data["dog"])
 			GlobalInputMap.dogs_selected[0] = "DEFAULT"
 		else:
 			GlobalInputMap.skins_selected[0] = node_data["dog"]
-			GameSettings.on_dogSkinChanged.emit(node_data["dog"])
 	if node_data.has("dogSkin"):
 		##Fixing save backwards compatibility
 		if node_data["dogSkin"] == "BASSET":
@@ -366,8 +385,19 @@ func _on_game_loaded(snapshot: PlayGamesSnapshot) -> void:
 
 func _save_to_cloud() -> bool:
 	var save_bytes:PackedByteArray  = _create_save_content()
+	
+	# Saving file locally first.
+	var save_file = FileAccess.open("user://cloud_save.save", FileAccess.WRITE)
+	save_file.store_buffer(save_bytes)
+	var saved_local: bool = save_file.store_buffer(save_bytes)
+	if !saved_local:
+		Logging.logMessage("Error saving age group: " + error_string(save_file.get_error()))
+		game_saved.emit(false,false)
+		return false # Don't try saving to cloud if we can't save locally
+		
 	if GameSettings.userAuthenticated and is_instance_valid(snapshotClient):
 		var time_msec : int = Time.get_ticks_msec()
+		last_cloud_save = time_msec
 		var unix_time = Time.get_unix_time_from_system()
 		var total_time_played = time_msec+_loaded_time_played
 		Logging.logMessage("Seconds played total (get_ticks_msec): " + str(time_msec/1000.0))
@@ -377,6 +407,7 @@ func _save_to_cloud() -> bool:
 		return true
 	else:
 		Logging.error("snapshotClient is unavaliable!")
+		game_saved.emit(true,false)
 		return false
 		
 
@@ -387,14 +418,16 @@ func _on_game_saved(is_saved: bool, save_data_name: String, save_data_descriptio
 		game_saved.emit(true, true)
 	else:
 		Logging.error("Game not saved! Saving file locally")
-		_save_to_local()
+		game_saved.emit(true, false) #already saved locally before trying cloud save.
 		
 
 func _save_to_local() -> void:
 	var save_bytes:PackedByteArray  = _create_save_content()
 	var save_file = FileAccess.open("user://cloud_save.save", FileAccess.WRITE)
-	save_file.store_buffer(save_bytes)
-	game_saved.emit(true,false)
+	var saved: bool = save_file.store_buffer(save_bytes)
+	if !saved:
+		Logging.logMessage("Error saving age group: " + error_string(save_file.get_error()))
+	game_saved.emit(saved,false)
 
 	
 func _on_conflict(conflict: PlayGamesSnapshotConflict) -> void:

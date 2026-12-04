@@ -21,14 +21,13 @@ func submit_score(map_name: String, score: int) -> void:
 		Logging.logMessage("Trying to submit score: " + var_to_str(score))
 		var submitted : bool = false
 		for board in leaderboardArray:
-			if board.leaderboard_id == PlayGamesIDs.leaderboards[map_name]: #why all this...
+			if board.leaderboard_id == PlayGamesIDs.leaderboards[GameSettings.difficulty][map_name]: #why all this...
 				scoreBoard = board
 				Logging.logMessage("Leaderboard found. Submitting Score: " + var_to_str(score))
 				leaderboardsClient.submit_score(scoreBoard.leaderboard_id,score)
 				submitted = true
 		if !submitted:
 			Logging.error("Could not find a leaderboard for map "+ map_name + "! Score was never submitted!")
-
 
 
 func show_leaderboard():
@@ -55,17 +54,16 @@ func _all_leaderboards_loaded(leaderboards: Array[PlayGamesLeaderboard]) -> void
 			#leaderboardsClient.load_player_score(board.leaderboard_id,PlayGamesLeaderboardVariant.TimeSpan.TIME_SPAN_ALL_TIME,PlayGamesLeaderboardVariant.Collection.COLLECTION_FRIENDS)
 	else:
 		Logging.error("No leaderboards found!")
-	pass # Replace with function body.
 
 
 func _on_player_score_loaded(leaderboard_id: String, score: PlayGamesLeaderboardScore):
 	var leaderboard = leaderboardArray[leaderboardArray.find_custom(func(l:PlayGamesLeaderboard): return l.leaderboard_id == leaderboard_id)]
 	Logging.logMessage("Score loaded for leaderboard " + leaderboard.display_name + ". Score: " + score.display_score)
-	var map_name = PlayGamesIDs.leaderboards.find_key(leaderboard_id)
-	if GlobalInputMap.Maps[map_name].high_score < score.raw_score:
-		Logging.warn("Found higher highscore from leaderboard! Overwriting locally saved score of" + str(GlobalInputMap.Maps[map_name].high_score) + " with " + str(score.raw_score))
-		GlobalInputMap.Maps[map_name].high_score = score.raw_score
-	elif GlobalInputMap.Maps[map_name].high_score > score.raw_score and score.raw_score > 0:
+	var map_name = PlayGamesIDs.leaderboards[GameSettings.difficulty].find_key(leaderboard_id)
+	#if GlobalInputMap.Maps[map_name].high_score < score.raw_score:
+		#Logging.warn("Found higher highscore from leaderboard! Overwriting locally saved score of" + str(GlobalInputMap.Maps[map_name].high_score) + " with " + str(score.raw_score))
+		#GlobalInputMap.Maps[map_name].high_score = score.raw_score
+	if GlobalInputMap.Maps[map_name].high_score > score.raw_score and score.raw_score > 0:
 		Logging.warn("Found higher highscore in local save! submitting score of " + str(GlobalInputMap.Maps[map_name].high_score) + " to leaderboard " + leaderboard.display_name)
 		leaderboardsClient.submit_score(leaderboard_id,GlobalInputMap.Maps[map_name].high_score)
 	if GlobalInputMap.Maps[map_name].high_score >= 20:

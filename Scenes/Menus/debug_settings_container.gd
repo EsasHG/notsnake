@@ -2,6 +2,7 @@ extends PanelContainer
 @onready var show_log: AudioButton = $DebugScreen/ShowLog
 const NEUTRAL_AGE_SCREEN = preload("uid://emgwix3cnmhe")
 
+
 func _ready() -> void:
 	show_log.set_pressed_no_signal(Logging.isLogWindowVisible())
 

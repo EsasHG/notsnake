@@ -1,40 +1,24 @@
 extends VBoxContainer
 var _changes_made : bool = true
-@onready var easy: AudioButton = $DiffucultyButtons/Easy
-@onready var normal: AudioButton = $DiffucultyButtons/Normal
-@onready var hard: AudioButton = $DiffucultyButtons/Hard
-@onready var insane: AudioButton = $DiffucultyButtons/Insane
-@onready var difficulty_explanation: Label = $DifficultyExplanation
+@onready var controls_explanation: Label = $ControlsExplanation
+@onready var hold: AudioButton = $HBoxContainer2/Hold
+@onready var tap: AudioButton = $HBoxContainer2/Tap
 
 
 func _ready() -> void:
-	match GameSettings.difficulty:
-		GameSettings.DIFFICULTY.EASY:
-			easy.set_pressed_no_signal(true)
-		GameSettings.DIFFICULTY.NORMAL:
-			normal.set_pressed_no_signal(true)
-		GameSettings.DIFFICULTY.HARD:
-			hard.set_pressed_no_signal(true)
-		GameSettings.DIFFICULTY.INSANE:
-			insane.set_pressed_no_signal(true)
+	hold.set_pressed_no_signal(GlobalInputMap.Player_Controls_Selected[0])
+	tap.set_pressed_no_signal(!GlobalInputMap.Player_Controls_Selected[0])
+	_update_controls_explanation(GlobalInputMap.Player_Controls_Selected[0])
 	
 
 func _on_hold_controls_toggled(toggled_on: bool) -> void:
 	GameSettings.setControls(toggled_on)
 	_changes_made = true
+	_update_controls_explanation(toggled_on)
 
 
-func _on_slow_pressed() -> void:
-	GameSettings.set_difficulty(GameSettings.DIFFICULTY.EASY)
-
-
-func _on_normal_pressed() -> void:
-	GameSettings.set_difficulty(GameSettings.DIFFICULTY.NORMAL)
-
-
-func _on_fast_pressed() -> void:
-	GameSettings.set_difficulty(GameSettings.DIFFICULTY.HARD)
-
-
-func _on_insane_pressed() -> void:
-	GameSettings.set_difficulty(GameSettings.DIFFICULTY.INSANE)
+func _update_controls_explanation(hold_enabled: bool) -> void:
+	if hold_enabled:
+		controls_explanation.text = tr("HOLD_CONTROLS_EXPLANATION")
+	else:
+		controls_explanation.text = tr("TAP_CONTROLS_EXPLANATION")

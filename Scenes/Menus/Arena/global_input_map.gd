@@ -129,3 +129,9 @@ var dogs : Dictionary = {
 		"ALIEN_GREEN" = preload("uid://bxvacllhjybkq"),
 	}
 }
+var dog_names :Dictionary = {
+	"DEFAULT" = "Billy",
+	"BASSET" = "Daisy",
+	"ALIEN" = "Xlorg",
+	
+}

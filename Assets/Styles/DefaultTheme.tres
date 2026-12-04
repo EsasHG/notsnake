@@ -367,6 +367,33 @@ corner_detail = 6
 expand_margin_top = 2.0
 expand_margin_bottom = 2.0
 
+[sub_resource type="Gradient" id="Gradient_pxpfo"]
+offsets = PackedFloat32Array(0, 0.9098712, 0.9785408)
+colors = PackedColorArray(0.83137256, 0.76862746, 0.6392157, 1, 0.83, 0.7695483, 0.63909996, 1, 0.83, 0.76636666, 0.63909996, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_odjph"]
+gradient = SubResource("Gradient_pxpfo")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0.3)
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_pyi2q"]
+diffuse_texture = SubResource("GradientTexture2D_odjph")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ghddb"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.45, 0.45, 0.45, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 6
+expand_margin_top = 2.0
+expand_margin_bottom = 2.0
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_q72ri"]
 content_margin_bottom = 30.0
 
@@ -720,11 +747,19 @@ EmptyButton/styles/normal = SubResource("StyleBoxEmpty_eejvo")
 EmptyButton/styles/pressed = SubResource("StyleBoxEmpty_d6vm0")
 EmptyPanel/base_type = &"Panel"
 EmptyPanel/styles/panel = SubResource("StyleBoxEmpty_7yt47")
+HSlider/constants/center_grabber = 1
 HSlider/icons/grabber = SubResource("CanvasTexture_udlbk")
 HSlider/icons/grabber_highlight = SubResource("CanvasTexture_odjph")
 HSlider/styles/grabber_area = SubResource("StyleBoxFlat_ufk1g")
 HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_d4bdu")
 HSlider/styles/slider = SubResource("StyleBoxFlat_v6s6x")
+HSlider_disabled/base_type = &"HSlider"
+HSlider_disabled/constants/center_grabber = 1
+HSlider_disabled/icons/grabber = SubResource("CanvasTexture_pyi2q")
+HSlider_disabled/icons/grabber_disabled = SubResource("CanvasTexture_pyi2q")
+HSlider_disabled/icons/grabber_highlight = SubResource("CanvasTexture_pyi2q")
+HSlider_disabled/styles/grabber_area = SubResource("StyleBoxFlat_ghddb")
+HSlider_disabled/styles/grabber_area_highlight = SubResource("StyleBoxFlat_ghddb")
 HeaderLarge/font_sizes/font_size = 60
 HeaderLarge/styles/normal = SubResource("StyleBoxEmpty_q72ri")
 HeaderMedium/base_type = &"Label"

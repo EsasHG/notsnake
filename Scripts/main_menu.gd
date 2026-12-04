@@ -230,3 +230,11 @@ func _on_feedback_pressed() -> void:
 func _on_skin_select_pressed() -> void:
 	logo.visible = false
 	UINavigator.open_from_scene(SKIN_SELECTOR,true,true,func(): logo.visible = true)
+
+func _on_tutorial_pressed() -> void:
+	GameSettings.play_tutorial = true
+	GameSettings.currentMap = "FIELD"
+	GlobalInputMap.ControllerIds = [0,-1,-1,-1]
+	GameSettings.startGame()
+	queue_free.call_deferred()
+	UINavigator.back()

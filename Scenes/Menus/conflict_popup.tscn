@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://chupiwnqy5234" path="res://Scenes/Menus/popup_menu.tscn" id="1_22i1u"]
 [ext_resource type="Script" uid="uid://c4ybiuyt6qka4" path="res://Scenes/Menus/conflict_popup.gd" id="2_mi2t1"]
 [ext_resource type="Theme" uid="uid://caljym4n8ghq8" path="res://Assets/Styles/DefaultTheme.tres" id="2_y1kef"]
+[ext_resource type="Script" uid="uid://bxl2hwwcycl0s" path="res://Scripts/audio_button.gd" id="4_mi2t1"]
 
 [node name="ConflictPopup" unique_id=742566856 instance=ExtResource("1_22i1u")]
 script = ExtResource("2_mi2t1")
@@ -44,6 +45,7 @@ horizontal_alignment = 1
 [node name="ChooseButton" type="Button" parent="OuterPanelContainer/ScrollContainer/InnerContainer/VBoxContainer/HSplitContainer/LocalSaveContainer" index="2" unique_id=1108863032]
 layout_mode = 2
 text = "CONFLICT_SAVE_SELECT"
+script = ExtResource("4_mi2t1")
 
 [node name="ServerSaveContainer" type="VBoxContainer" parent="OuterPanelContainer/ScrollContainer/InnerContainer/VBoxContainer/HSplitContainer" index="1" unique_id=720809670]
 layout_mode = 2
@@ -69,3 +71,4 @@ horizontal_alignment = 1
 [node name="ChooseButton" type="Button" parent="OuterPanelContainer/ScrollContainer/InnerContainer/VBoxContainer/HSplitContainer/ServerSaveContainer" index="2" unique_id=1012914861]
 layout_mode = 2
 text = "CONFLICT_SAVE_SELECT"
+script = ExtResource("4_mi2t1")

@@ -5,12 +5,15 @@
 [ext_resource type="Theme" uid="uid://dayndqrmaoq3i" path="res://Assets/Styles/LevelSelectTheme.tres" id="8_vtepg"]
 [ext_resource type="Script" uid="uid://ghj68i6tp6t2" path="res://Scenes/Menus/Settings/difficulty_selector.gd" id="9_0xbgx"]
 [ext_resource type="Texture2D" uid="uid://i4xpa6tu0rtg" path="res://Assets/UI/arrow_triangle_normal.png" id="10_8dws6"]
+[ext_resource type="Script" uid="uid://b4e2b2ggc0qcx" path="res://Scenes/Menus/audio_texture_button.gd" id="11_0xbgx"]
 [ext_resource type="Texture2D" uid="uid://b0ephdebmpyx2" path="res://Assets/UI/arrow_triangle_pressed.png" id="11_s0gno"]
 [ext_resource type="Texture2D" uid="uid://b66jsl7mt57nl" path="res://Assets/UI/Google Branding/Theme=Dark, Show text=Yes, Shape=Pill, Platform=Android+Web@2x.png" id="12_8bdjp"]
 [ext_resource type="Texture2D" uid="uid://u54l1x8wb25f" path="res://Assets/Map/map_Tutorial_1.png" id="12_12hqc"]
 [ext_resource type="Script" uid="uid://bxl2hwwcycl0s" path="res://Scripts/audio_button.gd" id="13_vtepg"]
 [ext_resource type="Script" uid="uid://1dr1kq5ex2bw" path="res://Scenes/Menus/ad_layout.gd" id="15_8bdjp"]
 [ext_resource type="Theme" uid="uid://caljym4n8ghq8" path="res://Assets/Styles/DefaultTheme.tres" id="15_8dws6"]
+[ext_resource type="StyleBox" uid="uid://cur2omqlkol8p" path="res://Assets/Styles/normal_button_stylebox_flat.tres" id="15_s0gno"]
+[ext_resource type="Script" uid="uid://b4ycndggj8ni0" path="res://Scenes/Menus/ad_removal_button.gd" id="16_8bdjp"]
 [ext_resource type="PackedScene" uid="uid://dve3ihhfdxc3w" path="res://Scenes/Menus/close_button.tscn" id="17_fx838"]
 [ext_resource type="Script" uid="uid://d2xl418opv1fq" path="res://Scenes/Menus/scroll_container.gd" id="18_0rh2w"]
 [ext_resource type="Texture2D" uid="uid://bb1eumteya8s" path="res://Assets/UI/stop_symbol.png" id="19_fx838"]
@@ -162,6 +165,7 @@ mouse_filter = 2
 script = ExtResource("15_8bdjp")
 
 [node name="LevelSelectContainer" type="PanelContainer" parent="AdLayoutContainer" unique_id=1354738231]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 6
@@ -198,6 +202,7 @@ texture_hover = ExtResource("11_s0gno")
 ignore_texture_size = true
 stretch_mode = 0
 flip_h = true
+script = ExtResource("11_0xbgx")
 
 [node name="Label" type="Label" parent="AdLayoutContainer/LevelSelectContainer/VBoxContainer/DifficultySelector" unique_id=1499932396]
 custom_minimum_size = Vector2(300, 0)
@@ -222,6 +227,7 @@ texture_pressed = ExtResource("11_s0gno")
 texture_hover = ExtResource("11_s0gno")
 ignore_texture_size = true
 stretch_mode = 0
+script = ExtResource("11_0xbgx")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="AdLayoutContainer/LevelSelectContainer/VBoxContainer" unique_id=1217507080]
 layout_mode = 2
@@ -387,7 +393,6 @@ theme = ExtResource("15_8dws6")
 theme_type_variation = &"EmptyPanel"
 
 [node name="MainButtons" type="VBoxContainer" parent="." unique_id=880943489]
-visible = false
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -426,6 +431,24 @@ layout_mode = 2
 theme = ExtResource("15_8dws6")
 text = "SETTINGS"
 script = ExtResource("13_vtepg")
+
+[node name="Tutorial" type="Button" parent="MainButtons" unique_id=286064488]
+custom_minimum_size = Vector2(130, 50)
+layout_mode = 2
+size_flags_vertical = 4
+theme = ExtResource("15_8dws6")
+text = "HOW_TO_PLAY"
+script = ExtResource("13_vtepg")
+
+[node name="PurchaseAdRemoval" type="Button" parent="MainButtons" unique_id=2110596993]
+custom_minimum_size = Vector2(130, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme = ExtResource("15_8dws6")
+theme_override_styles/normal = ExtResource("15_s0gno")
+text = "PURCHASE_AD_REMOVAL"
+script = ExtResource("16_8bdjp")
 
 [node name="Feedback" type="Button" parent="MainButtons" unique_id=518457150]
 visible = false
@@ -487,5 +510,6 @@ texture = ExtResource("19_fx838")
 [connection signal="pressed" from="MainButtons/Start" to="." method="_on_start_button_pressed"]
 [connection signal="pressed" from="MainButtons/SkinSelect" to="." method="_on_skin_select_pressed"]
 [connection signal="pressed" from="MainButtons/Settings" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="MainButtons/Tutorial" to="." method="_on_tutorial_pressed"]
 [connection signal="pressed" from="MainButtons/Feedback" to="." method="_on_feedback_pressed"]
 [connection signal="pressed" from="MainButtons/Quit" to="." method="_on_quit_pressed"]

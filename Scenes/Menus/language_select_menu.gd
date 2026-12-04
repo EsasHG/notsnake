@@ -1,8 +1,8 @@
-extends PopupContainer
+extends VBoxContainer
 
 @export var language_cylce_duration = 3.0
 
-@onready var language_buttons: HFlowContainer = $OuterPanelContainer/ScrollContainer/InnerContainer/VBoxContainer/LanguageButtons
+@onready var language_buttons: HFlowContainer = $OuterPanelContainer/VBoxContainer/LanguageButtons
 
 const BUTTON_THEME = preload("uid://caljym4n8ghq8")
 

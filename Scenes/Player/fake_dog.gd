@@ -11,7 +11,13 @@ var segment = preload("uid://c84i47m2lf0ea")
 @onready var legs_back: AnimatedSprite2D = $ButtSprite/Legs_back
 @onready var tail: AnimatedSprite2D = $ButtSprite/Tail
 @onready var hat: Sprite2D = $Head/Hat
+
+@onready var current_hat:String = GlobalInputMap.hats_selected[0]
+@onready var current_dog:String = GlobalInputMap.dogs_selected[0]
+@onready var current_skin:String = GlobalInputMap.skins_selected[0]
 var segments: Array[Sprite2D]
+
+
 func _ready() -> void:
 	GameSettings.on_dogSkinChanged.connect(set_skin)
 	GameSettings.on_dogHatChanged.connect(set_hat)
@@ -35,6 +41,7 @@ func _ready() -> void:
 
 	butt_sprite.reparent.call_deferred(node,false)
 	
+
 func _process(delta: float) -> void:
 	if rotate_dog:
 		rotate(deg_to_rad(rot_speed*delta))
@@ -47,6 +54,8 @@ func set_skin(dog_id:String, skin_id:String) -> void:
 	if not GlobalInputMap.dogs[dog_id].has(skin_id):
 		Logging.error("Could not find skin with ID " + skin_id + " for dog " + dog_id)
 		skin_id = "DEFAULT"
+	current_dog = dog_id
+	current_skin = skin_id
 	var skin:DogSkin = GlobalInputMap.dogs[dog_id][skin_id]
 	head.sprite_frames = skin.head
 	legs.sprite_frames = skin.legs_front
@@ -58,12 +67,14 @@ func set_skin(dog_id:String, skin_id:String) -> void:
 	tail.play("default")
 	segment = skin.body_segment
 	modulate = skin.modulate
-	hat.position = GlobalInputMap.hats[GlobalInputMap.hats_selected[0]].offset + skin.hat_offset
+	hat.position = GlobalInputMap.hats[current_hat].offset + skin.hat_offset
+	
 	for seg in segments:
 		seg.texture = segment
 
 func set_hat(hat_id:String):
+	current_hat = hat_id
 	var new_hat =  GlobalInputMap.hats[hat_id]
 
 	hat.texture = new_hat.texture
-	hat.position = new_hat.offset + GlobalInputMap.dogs[GlobalInputMap.dogs_selected[0]][GlobalInputMap.skins_selected[0]].hat_offset
+	hat.position = new_hat.offset + GlobalInputMap.dogs[current_dog][current_skin].hat_offset

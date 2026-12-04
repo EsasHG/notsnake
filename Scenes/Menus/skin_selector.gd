@@ -15,6 +15,7 @@ extends Control
 @onready var color_button: AudioButton = $MarginContainer/VBoxContainer/SkinSelection/ChoicePanel/VBoxContainer/PanelContainer/TabButtons/ColorButton
 @onready var hat_button: AudioButton = $MarginContainer/VBoxContainer/SkinSelection/ChoicePanel/VBoxContainer/PanelContainer/TabButtons/HatButton
 @onready var treat_label: Label = $MarginContainer/VBoxContainer/SkinSelection/ChoicePanel/VBoxContainer/TreatLabel
+@onready var dog_name: Label = $MarginContainer/VBoxContainer/DogVisual/HBoxContainer/Control/DogName
 
 @onready var locked_back_button: Button = $MarginContainer/VBoxContainer/SkinSelection/ChoicePanel/VBoxContainer/ScrollContainer/InnerContainer/LockedMessageContainer/BackButton
 
@@ -45,6 +46,7 @@ func _ready() -> void:
 			i+= 1
 			
 	fake_dog.set_skin(_current_dog, _current_skin)
+	dog_name.text = GlobalInputMap.dog_names[_current_dog];
 	fake_dog.set_hat(_current_hat)
 	
 	locked_message_container.visible = false
@@ -93,6 +95,7 @@ func _on_viewport_changed() -> void:
 		skin_selection.reparent(h_box_container)
 		v_box_container.visible = false
 
+
 func _create_hat_buttons() -> void:
 	var hat_button_container = hat_select_screen.get_child(0)
 	for c in hat_button_container.get_children():
@@ -130,7 +133,6 @@ func _create_hat_buttons() -> void:
 				
 		else:
 			button.pressed.connect(_on_hat_selected.bind(key))
-	hat_select_screen.visible = false
 	
 	
 func _create_skin_buttons() -> void:
@@ -167,7 +169,7 @@ func _create_skin_buttons() -> void:
 			button.add_child(label)
 		else:
 			button.pressed.connect(_on_skin_selected.bind(key))
-	hat_select_screen.visible = false
+	
 
 
 func _on_main_screen_back() -> void:
@@ -179,6 +181,7 @@ func _on_skin_selected(skin_id:String) -> void:
 		_current_skin = skin_id
 		_changes_made = true
 		fake_dog.set_skin(_current_dog, skin_id)
+		dog_name.text = GlobalInputMap.dog_names[_current_dog];
 	
 
 func _on_hat_selected(_hat_id:String) -> void:
@@ -263,6 +266,10 @@ func _item_purchased() -> void:
 func _locked_container_back() -> void:
 	locked_message_container.visible = false
 	_considering_item = ""
+	
+	_visible_dog_index = GlobalInputMap.dogs.keys().find(_current_dog)
+	fake_dog.set_skin(_current_dog, _current_skin)
+	dog_name.text = GlobalInputMap.dog_names[_current_dog];
 	if color_button.button_pressed:
 		color_select_screen.visible = true
 		hat_select_screen.visible = false
@@ -315,11 +322,14 @@ func _on_left_arrow_pressed() -> void:
 	Logging.logMessage("Index: " + str(_visible_dog_index) + " Name: " + new_dog)
 	var skin_id = GlobalInputMap.dogs[new_dog].keys().front()
 	fake_dog.set_skin(new_dog, skin_id)
+	dog_name.text = GlobalInputMap.dog_names[new_dog];
+	
 	if GlobalInputMap.dogs[new_dog][skin_id].unlocked:
 		_current_dog = new_dog
 		_current_skin = GlobalInputMap.dogs[new_dog].keys().front()
 		_changes_made = true
 		_create_skin_buttons()
+		#color_button.button_pressed = true
 		if locked_message_container.visible:
 			_locked_container_back()
 	else:
@@ -332,11 +342,13 @@ func _on_right_arrow_pressed() -> void:
 	Logging.logMessage("Index: " + str(_visible_dog_index) + " Name: " + new_dog)
 	var skin_id = GlobalInputMap.dogs[new_dog].keys().front()
 	fake_dog.set_skin(new_dog, skin_id)
+	dog_name.text = GlobalInputMap.dog_names[new_dog];
 	if GlobalInputMap.dogs[new_dog][skin_id].unlocked:
 		_current_dog = new_dog
 		_current_skin = GlobalInputMap.dogs[new_dog].keys().front()
 		_changes_made = true
 		_create_skin_buttons()
+		#color_button.button_pressed = true
 		if locked_message_container.visible:
 			_locked_container_back()
 	else:

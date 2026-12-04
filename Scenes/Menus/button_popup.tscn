@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://70kwshshla4q"]
+
+[ext_resource type="PackedScene" uid="uid://chupiwnqy5234" path="res://Scenes/Menus/popup_menu.tscn" id="1_gmhiq"]
+[ext_resource type="Script" uid="uid://bvx1fl5pk1h5t" path="res://Scenes/Menus/button_popup.gd" id="2_4eu7d"]
+[ext_resource type="Script" uid="uid://bxl2hwwcycl0s" path="res://Scripts/audio_button.gd" id="3_daq8p"]
+
+[node name="PopupMenu" unique_id=742566856 instance=ExtResource("1_gmhiq")]
+script = ExtResource("2_4eu7d")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="OuterPanelContainer/ScrollContainer/InnerContainer/VBoxContainer" parent_id_path=PackedInt32Array(920526114) index="2" unique_id=380331814]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 84
+
+[node name="LeftButton" type="Button" parent="OuterPanelContainer/ScrollContainer/InnerContainer/VBoxContainer/HBoxContainer" index="0" unique_id=1734512940]
+layout_mode = 2
+text = "CONFLICT_SAVE_SELECT"
+script = ExtResource("3_daq8p")
+
+[node name="RightButton" type="Button" parent="OuterPanelContainer/ScrollContainer/InnerContainer/VBoxContainer/HBoxContainer" index="1" unique_id=2105007584]
+layout_mode = 2
+text = "CONFLICT_SAVE_SELECT"
+script = ExtResource("3_daq8p")
