@@ -8,7 +8,8 @@ signal on_gameUnpaused()
 signal on_pickupSpawned(pickup:Area2D)
 signal on_mainMenuOpened()
 signal on_controls_changed(holdControls:bool)
-signal on_dogSkinChanged(skin_id:String)
+signal on_difficulty_changed(new_difficulty:DIFFICULTY)
+signal on_dogSkinChanged(dog_id,skin_id:String)
 signal on_dogHatChanged(hat:String)
 signal on_viewportChanged()
 signal on_somethingUnlocked(unlock:String)
@@ -16,6 +17,8 @@ signal on_languageSelected()
 signal on_scoreChanged()
 signal on_banner_ad_changed()
 signal on_firebase_init_finished()
+
+
 const BILLING_MANAGER = preload("uid://di83hh7jce01j")
 const LANGUAGE_SELECT_MENU = preload("uid://cy0to6qw5b3n2")
 
@@ -28,6 +31,8 @@ var currentScore : int = 0:
 
 enum GAME_MODE {LAST_DOG_STANDING, TIME, SCORE, SINGLE_PLAYER}
 var game_mode :GAME_MODE = GAME_MODE.SINGLE_PLAYER
+enum DIFFICULTY {EASY, NORMAL, HARD, INSANE}
+var difficulty : DIFFICULTY = DIFFICULTY.NORMAL
 var age_group : AdManager.AGE_GROUP = AdManager.AGE_GROUP.UNSPECIFIED
 
 @onready var game_timer : Timer = Timer.new()
@@ -66,8 +71,8 @@ enum VIEWPORT_MODE {PORTRAIT, LANDSCAPE}
 var viewport_mode:VIEWPORT_MODE = VIEWPORT_MODE.LANDSCAPE
 
 var currentMap :String
-var sfxVol = linear_to_db(0.8)
-var musicVol = linear_to_db(0.8)
+var sfxVol = 0.8
+var musicVol = 0.8
 var musicMuted : bool = false
 var sfxMuted : bool = false
 var userAuthenticated = false
@@ -213,13 +218,11 @@ func _do_deferred_setup():
 	if(is_instance_valid(button)):
 		button.toggled.connect(_on_music_mute_toggled)
 		button.set_pressed_no_signal(musicMuted)
-	setMusicVol(musicVol)
 	
 	button = get_tree().root.find_child("SFXMute", true, false)
 	if(is_instance_valid(button)):
 		button.toggled.connect(_on_sfx_mute_toggled)
 		button.set_pressed_no_signal(sfxMuted)
-	setSFXVol(sfxVol)
 		
 	game_startup_loading_screen = get_tree().root.find_child("SceneTransition",true,false)
 	deferred_setup_complete = true
@@ -392,44 +395,53 @@ func increaseScore():
 	currentScore+=1
 	total_treats+=1
 
+
 func getCurrentMapHighScore():
 	return GlobalInputMap.Maps[currentMap].high_score
 
 
 func setMusicVol(in_vol : float):
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"),in_vol)
 	musicVol = in_vol
+	if musicVol <= 0:
+		AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"),true)
+	else:
+		AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"),false)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"),linear_to_db(musicVol))
 	
 	
 func setSFXVol(in_vol : float):
 	sfxVol = in_vol
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"),in_vol)
+	if sfxVol <= 0:
+		AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"),true)
+	else:
+		AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"),false)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"),linear_to_db(sfxVol))
 
 
 func setMusicMuted(muted:bool):
-	Logging.logMessage("Setting music muted to " + str(muted))
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"),muted)
 	musicMuted = muted
-	var vol : float = linear_to_db(0.8)
-	if musicMuted: 
-		vol = linear_to_db(0)
-	setMusicVol(vol)
+	#if musicMuted: 
+		#musicVol = 0
+	#setMusicVol(musicVol)
 
 
 func setSFXMuted(muted:bool):
-	Logging.logMessage("Setting sfx muted to " + str(muted))
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("SFX"),muted)
 	sfxMuted = muted
-	var vol : float = linear_to_db(0.8)
-	if sfxMuted: 
-		vol = linear_to_db(0)
-	setSFXVol(vol)
+	#if sfxMuted: 
+		#sfxVol = 0
+	#setSFXVol(sfxVol)
 
 
 func setControls(hold:bool):
 	GlobalInputMap.Player_Controls_Selected[0] = hold
 	on_controls_changed.emit(hold)
 	
+	
+func set_difficulty(new_difficulty : DIFFICULTY) -> void:
+	difficulty = new_difficulty
+	on_difficulty_changed.emit(difficulty)
 
 func remove_all_ads():
 	if adManager == null:
@@ -629,3 +641,9 @@ func _on_login_failed(code : String, message:String) -> void:
 		firebase_init_finished = true
 		on_firebase_init_finished.emit()
 		
+		
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_FOCUS_OUT:
+			if game_running and not get_tree().paused:
+				pause_game()

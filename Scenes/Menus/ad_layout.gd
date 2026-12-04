@@ -10,7 +10,7 @@ func _ready() -> void:
 		GameSettings.on_banner_ad_changed.connect(_on_banner_ad_changed)
 		if GameSettings.adManager.banner_ad_showing:
 			_show_banner_panel()
-		else:
+		else: 
 			_hide_banner_panel()
 	else:
 		_hide_banner_panel()
@@ -20,6 +20,7 @@ func _on_banner_ad_changed() -> void:
 	Logging.logMessage("Banner ad changed!")
 	_show_banner_panel()
  
+
 func _show_banner_panel() -> void:
 	var banner_y = GameSettings.adManager.banner_ad_size.y
 	if banner_y > 0:

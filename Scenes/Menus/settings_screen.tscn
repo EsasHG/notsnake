@@ -9,18 +9,22 @@
 [ext_resource type="Script" uid="uid://bxl2hwwcycl0s" path="res://Scripts/audio_button.gd" id="5_64y2j"]
 [ext_resource type="Texture2D" uid="uid://dk1jjkosknlgo" path="res://Assets/UI/options_icons_etc/musicnote_1_white.png" id="5_nfl8x"]
 [ext_resource type="Texture2D" uid="uid://cujin12teacdj" path="res://Assets/UI/options_icons_etc/speaker_3_white.png" id="8_2b6r5"]
+[ext_resource type="Script" uid="uid://b4ycndggj8ni0" path="res://Scenes/Menus/ad_removal_button.gd" id="11_q2fcu"]
 [ext_resource type="Texture2D" uid="uid://n0icqrejpobn" path="res://Assets/UI/options_icons_etc/speaker_off_2.png" id="11_whg11"]
 [ext_resource type="Texture2D" uid="uid://1c7arj57sx2i" path="res://Assets/UI/Google Branding/Play Games/games_achievements_white.png" id="12_2b6r5"]
 [ext_resource type="StyleBox" uid="uid://cur2omqlkol8p" path="res://Assets/Styles/normal_button_stylebox_flat.tres" id="12_qwjhj"]
 [ext_resource type="Script" uid="uid://clh5sp6rrk1m5" path="res://Scenes/Menus/VersionLabel.gd" id="13_64y2j"]
 [ext_resource type="Texture2D" uid="uid://ylcsjr7l3m4j" path="res://Assets/UI/Google Branding/Play Games/games_leaderboards_white.png" id="13_qwjhj"]
+[ext_resource type="Script" uid="uid://cvyh12ndl1iol" path="res://Scenes/Menus/Settings/sound_settings.gd" id="14_64y2j"]
+[ext_resource type="Script" uid="uid://d3feokfaoryiu" path="res://Scenes/Menus/Settings/gameplay_settings.gd" id="15_c0uh7"]
+[ext_resource type="Script" uid="uid://x3cchx2jd160" path="res://Scenes/Menus/Settings/save_settings.gd" id="15_gs3il"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qwjhj"]
-content_margin_top = 50.0
-content_margin_bottom = 10.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q2fcu"]
+content_margin_left = 20.0
+content_margin_right = 20.0
+bg_color = Color(0.8980392, 0.43529412, 0.46666667, 0)
 corner_radius_top_left = 150
 corner_radius_bottom_right = 150
-corner_detail = 11
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_b4as5"]
 
@@ -36,11 +40,27 @@ texture = ExtResource("8_2b6r5")
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_t7vc4"]
 texture = ExtResource("11_whg11")
 
-[sub_resource type="ButtonGroup" id="ButtonGroup_7smr3"]
-
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qwjhj"]
 content_margin_top = 10.0
 content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_64y2j"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.91764706, 0.78039217, 0.3137255, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.06666667, 0.039215688, 0.08235294, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_udlbk"]
 
 [node name="AdLayoutContainer" type="VBoxContainer" unique_id=742566856]
 process_mode = 3
@@ -65,21 +85,22 @@ size_flags_horizontal = 4
 size_flags_vertical = 6
 theme = ExtResource("1_nfl8x")
 theme_type_variation = &"LowerScrollContainer"
-theme_override_styles/panel = SubResource("StyleBoxFlat_qwjhj")
 horizontal_scroll_mode = 0
 script = ExtResource("2_nfl8x")
+max_size_landscape = 700.0
 
 [node name="SettingsContainer" type="PanelContainer" parent="OuterPanelContainer/ScrollContainer" unique_id=1316018813]
 process_mode = 3
 custom_minimum_size = Vector2(600, 0)
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 6
 size_flags_vertical = 8
 mouse_filter = 1
 theme = ExtResource("1_nfl8x")
 theme_type_variation = &"InnerContainer"
+theme_override_styles/panel = SubResource("StyleBoxFlat_q2fcu")
 
-[node name="SettingsScreen" type="VBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer" unique_id=1148790409 node_paths=PackedStringArray("music_mute", "sfx_mute", "hold_controls", "tap_controls", "googlePlayButtonsContainer", "enable_cloud_button", "ad_removal_button")]
+[node name="SettingsScreen" type="VBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer" unique_id=1148790409]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -87,13 +108,6 @@ theme = ExtResource("1_nfl8x")
 theme_type_variation = &"ButtonVBoxContainer"
 alignment = 2
 script = ExtResource("1_u03vw")
-music_mute = NodePath("SoundButtons/MusicMute")
-sfx_mute = NodePath("SoundButtons/SFXMute")
-hold_controls = NodePath("HBoxContainer2/HoldControls")
-tap_controls = NodePath("HBoxContainer2/TapControls")
-googlePlayButtonsContainer = NodePath("HBoxContainer")
-enable_cloud_button = NodePath("EnableCloud")
-ad_removal_button = NodePath("PurchaseAdRemoval")
 
 [node name="Label" type="Label" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=542016325]
 layout_mode = 2
@@ -124,23 +138,19 @@ theme_override_styles/disabled = SubResource("StyleBoxEmpty_b4as5")
 theme_override_styles/disabled_mirrored = SubResource("StyleBoxEmpty_b4as5")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_b4as5")
 
-[node name="SoundButtons" type="HBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=359946672]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="SoundLabel" type="Label" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/SoundButtons" unique_id=732019491]
-layout_mode = 2
-size_flags_horizontal = 3
-theme = ExtResource("1_nfl8x")
-theme_type_variation = &"HeaderMedium"
-text = "SOUND"
-
-[node name="ConfirmDebug" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/SoundButtons/SoundLabel" unique_id=868195158]
-layout_mode = 0
-offset_left = -7.0
-offset_top = -2.0
-offset_right = 33.0
-offset_bottom = 38.0
+[node name="ConfirmDebug" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/Label" unique_id=868195158]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -128.0
+offset_top = -36.0
+offset_right = -88.0
+offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_b4as5")
 theme_override_styles/normal_mirrored = SubResource("StyleBoxEmpty_b4as5")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_b4as5")
@@ -152,6 +162,18 @@ theme_override_styles/hover_pressed_mirrored = SubResource("StyleBoxEmpty_b4as5"
 theme_override_styles/disabled = SubResource("StyleBoxEmpty_b4as5")
 theme_override_styles/disabled_mirrored = SubResource("StyleBoxEmpty_b4as5")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_b4as5")
+
+[node name="SoundButtons" type="HBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=359946672]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SoundLabel" type="Label" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/SoundButtons" unique_id=732019491]
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("1_nfl8x")
+theme_type_variation = &"HeaderMedium"
+text = "SOUND"
 
 [node name="MusicMute" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/SoundButtons" unique_id=2030959185]
 z_index = 3
@@ -187,46 +209,19 @@ toggle_mode = true
 script = ExtResource("5_64y2j")
 metadata/_edit_use_anchors_ = true
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=733936477]
+[node name="DoubleButtons" type="HBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=184891564]
 layout_mode = 2
+theme_override_constants/separation = 8
 
-[node name="Label" type="Label" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/HBoxContainer2" unique_id=320440196]
+[node name="Left" type="VBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/DoubleButtons" unique_id=1872999837]
 layout_mode = 2
 size_flags_horizontal = 3
-theme = ExtResource("1_nfl8x")
-theme_type_variation = &"HeaderMedium"
-text = "CONTROLS"
+theme_override_constants/separation = 8
 
-[node name="HoldControls" type="CheckBox" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/HBoxContainer2" unique_id=1943575057]
-layout_mode = 2
-size_flags_horizontal = 10
-mouse_filter = 1
-theme = ExtResource("1_nfl8x")
-button_pressed = true
-button_group = SubResource("ButtonGroup_7smr3")
-text = "HOLD"
-script = ExtResource("5_64y2j")
-
-[node name="TapControls" type="CheckBox" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/HBoxContainer2" unique_id=1700117276]
-layout_mode = 2
-size_flags_horizontal = 8
-mouse_filter = 1
-theme = ExtResource("1_nfl8x")
-button_group = SubResource("ButtonGroup_7smr3")
-text = "TAP"
-script = ExtResource("5_64y2j")
-
-[node name="Divider2" type="Control" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=1187538925]
-layout_mode = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=1768239325]
-layout_mode = 2
-alignment = 1
-
-[node name="AchievementsButton" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/HBoxContainer" unique_id=2009678036]
+[node name="AchievementsButton" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/DoubleButtons/Left" unique_id=628490231]
 custom_minimum_size = Vector2(90, 90)
 layout_mode = 2
-size_flags_horizontal = 2
+size_flags_horizontal = 6
 mouse_filter = 1
 theme = ExtResource("1_nfl8x")
 theme_type_variation = &"EmptyButton"
@@ -238,84 +233,55 @@ vertical_icon_alignment = 0
 expand_icon = true
 script = ExtResource("5_64y2j")
 
-[node name="LeaderboardsButton" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/HBoxContainer" unique_id=1644430493]
+[node name="Gameplay" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/DoubleButtons/Left" unique_id=1370914895]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "CONTROLS"
+script = ExtResource("5_64y2j")
+metadata/_custom_type_script = "uid://bxl2hwwcycl0s"
+
+[node name="Saves" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/DoubleButtons/Left" unique_id=920640766]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "SAVES"
+script = ExtResource("5_64y2j")
+metadata/_custom_type_script = "uid://bxl2hwwcycl0s"
+
+[node name="Right" type="VBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/DoubleButtons" unique_id=200931452]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="LeaderboardsButton" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/DoubleButtons/Right" unique_id=20443450]
 custom_minimum_size = Vector2(90, 90)
 layout_mode = 2
-size_flags_horizontal = 10
+size_flags_horizontal = 6
 mouse_filter = 1
 theme = ExtResource("1_nfl8x")
 theme_type_variation = &"EmptyButton"
 theme_override_font_sizes/font_size = 26
 text = "LEADERBOARDS"
 icon = ExtResource("13_qwjhj")
-flat = true
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
 script = ExtResource("5_64y2j")
 
-[node name="Divider" type="Control" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=301674773]
-custom_minimum_size = Vector2(0, 5)
+[node name="Audio" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/DoubleButtons/Right" unique_id=1060074294]
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
+text = "SOUND"
+script = ExtResource("5_64y2j")
+metadata/_custom_type_script = "uid://bxl2hwwcycl0s"
 
-[node name="LanguageSelect" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=169140364]
-custom_minimum_size = Vector2(130, 50)
+[node name="Language" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/DoubleButtons/Right" unique_id=379067913]
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 1
-theme = ExtResource("1_nfl8x")
 text = "LANGUAGE"
 script = ExtResource("5_64y2j")
+metadata/_custom_type_script = "uid://bxl2hwwcycl0s"
 
-[node name="SkinSelect" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=1013354946]
-custom_minimum_size = Vector2(130, 50)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 1
-theme = ExtResource("1_nfl8x")
-text = "EDIT_DOG"
-script = ExtResource("5_64y2j")
-
-[node name="EnableCloud" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=505666261]
-custom_minimum_size = Vector2(130, 50)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 1
-theme = ExtResource("1_nfl8x")
-text = "ENABLE_CLOUD_SAVES"
-script = ExtResource("5_64y2j")
-
-[node name="DebugSettings" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=1629551732]
-visible = false
-custom_minimum_size = Vector2(130, 50)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 1
-theme = ExtResource("1_nfl8x")
-text = "DEBUG_SETTINGS"
-script = ExtResource("5_64y2j")
-
-[node name="Tutorial" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=275893717]
-custom_minimum_size = Vector2(130, 50)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 1
-theme = ExtResource("1_nfl8x")
-text = "HOW_TO_PLAY"
-script = ExtResource("5_64y2j")
-
-[node name="PurchaseAdRemoval" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=817169865]
-custom_minimum_size = Vector2(130, 50)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-mouse_filter = 1
-theme = ExtResource("1_nfl8x")
-theme_override_styles/normal = ExtResource("12_qwjhj")
-text = "PURCHASE_AD_REMOVAL"
-script = ExtResource("5_64y2j")
-
-[node name="Credits" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=1116451543]
+[node name="Credits" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=930280304]
 custom_minimum_size = Vector2(130, 50)
 layout_mode = 2
 size_flags_vertical = 4
@@ -349,6 +315,259 @@ text = "Version: 0.12.6"
 horizontal_alignment = 1
 script = ExtResource("13_64y2j")
 
+[node name="PurchaseAdRemoval" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" unique_id=621316118]
+custom_minimum_size = Vector2(130, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 1
+theme = ExtResource("1_nfl8x")
+theme_override_styles/normal = ExtResource("12_qwjhj")
+text = "PURCHASE_AD_REMOVAL"
+script = ExtResource("11_q2fcu")
+
+[node name="SoundSettings" type="VBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer" unique_id=538412410]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme = ExtResource("1_nfl8x")
+theme_type_variation = &"ButtonVBoxContainer"
+alignment = 2
+script = ExtResource("14_64y2j")
+
+[node name="Label" type="Label" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings" unique_id=924801280]
+layout_mode = 2
+size_flags_vertical = 1
+theme = ExtResource("1_nfl8x")
+theme_type_variation = &"HeaderLarge"
+text = "SOUND_SETTINGS"
+horizontal_alignment = 1
+
+[node name="MusicLabel" type="Label" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings" unique_id=58592591]
+layout_mode = 2
+size_flags_horizontal = 6
+theme = ExtResource("1_nfl8x")
+theme_type_variation = &"HeaderMedium"
+text = "MUSIC"
+
+[node name="Music" type="HBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings" unique_id=484461557]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="MusicIcon" type="TextureRect" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings/Music" unique_id=1828307087]
+visible = false
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+texture = ExtResource("5_nfl8x")
+expand_mode = 1
+
+[node name="MusicMute" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings/Music" unique_id=519142438]
+z_index = 3
+z_as_relative = false
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+mouse_filter = 1
+theme_override_constants/h_separation = 4
+theme_override_constants/line_spacing = 0
+theme_override_styles/normal = SubResource("StyleBoxTexture_umxxc")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_ovcku")
+theme_override_styles/hover = SubResource("StyleBoxTexture_umxxc")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_ovcku")
+toggle_mode = true
+script = ExtResource("5_64y2j")
+metadata/_edit_use_anchors_ = true
+
+[node name="MusicSlider" type="HSlider" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings/Music" unique_id=310880924]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme = ExtResource("1_nfl8x")
+tick_count = 11
+
+[node name="SFXLabel" type="Label" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings" unique_id=1841878621]
+layout_mode = 2
+size_flags_horizontal = 6
+theme = ExtResource("1_nfl8x")
+theme_type_variation = &"HeaderMedium"
+text = "SFX"
+
+[node name="SFX" type="HBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings" unique_id=1007288027]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="SFXIcon" type="TextureRect" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings/SFX" unique_id=1607362316]
+visible = false
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+size_flags_horizontal = 0
+texture = ExtResource("8_2b6r5")
+expand_mode = 1
+
+[node name="SFXMute" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings/SFX" unique_id=1958991235]
+z_index = 3
+z_as_relative = false
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxTexture_g648p")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_t7vc4")
+theme_override_styles/hover = SubResource("StyleBoxTexture_g648p")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_t7vc4")
+toggle_mode = true
+script = ExtResource("5_64y2j")
+metadata/_edit_use_anchors_ = true
+
+[node name="SFXSlider" type="HSlider" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings/SFX" unique_id=2109174395]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+tick_count = 11
+
+[node name="SaveSettings" type="VBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer" unique_id=852601711]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme = ExtResource("1_nfl8x")
+theme_type_variation = &"ButtonVBoxContainer"
+alignment = 2
+script = ExtResource("15_gs3il")
+
+[node name="Label" type="Label" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SaveSettings" unique_id=1225805816]
+layout_mode = 2
+size_flags_vertical = 1
+theme = ExtResource("1_nfl8x")
+theme_type_variation = &"HeaderLarge"
+text = "SAVE_SETTINGS"
+horizontal_alignment = 1
+
+[node name="DescriptionLabel" type="Label" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SaveSettings" unique_id=1260510425]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme = ExtResource("1_nfl8x")
+theme_type_variation = &"HeaderSmall"
+text = "ENABLE_CLOUD_SAVES_DESCRIPTION"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="SyncLabel" type="Label" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SaveSettings" unique_id=2026854215]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme = ExtResource("1_nfl8x")
+theme_type_variation = &"HeaderSmall"
+text = "LAST_CLOUD_SYNC"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="EnableCloud" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SaveSettings" unique_id=1870586175]
+custom_minimum_size = Vector2(130, 50)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 1
+theme = ExtResource("1_nfl8x")
+text = "ENABLE_CLOUD_SAVES"
+script = ExtResource("5_64y2j")
+
+[node name="DisableCloud" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SaveSettings" unique_id=1373588779]
+visible = false
+custom_minimum_size = Vector2(130, 50)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 1
+theme = ExtResource("1_nfl8x")
+theme_type_variation = &"DangerButton"
+text = "DISABLE_CLOUD_SAVES"
+script = ExtResource("5_64y2j")
+
+[node name="Delete saves" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/SaveSettings" unique_id=1889215205]
+custom_minimum_size = Vector2(130, 50)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 1
+theme = ExtResource("1_nfl8x")
+theme_type_variation = &"DangerButton"
+text = "DELETE_SAVES"
+script = ExtResource("5_64y2j")
+
+[node name="GameplaySettings" type="VBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer" unique_id=520835331]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+theme = ExtResource("1_nfl8x")
+theme_type_variation = &"ButtonVBoxContainer"
+alignment = 2
+script = ExtResource("15_c0uh7")
+
+[node name="Label" type="Label" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/GameplaySettings" unique_id=1989708907]
+layout_mode = 2
+size_flags_vertical = 1
+theme = ExtResource("1_nfl8x")
+theme_type_variation = &"HeaderLarge"
+text = "GAMEPLAY"
+horizontal_alignment = 1
+
+[node name="Label3" type="Label" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/GameplaySettings" unique_id=1232537935]
+layout_mode = 2
+size_flags_horizontal = 6
+theme = ExtResource("1_nfl8x")
+theme_type_variation = &"HeaderMedium"
+text = "CONTROLS"
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/GameplaySettings" unique_id=1142688080]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Hold" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/GameplaySettings/HBoxContainer2" unique_id=46044757]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+theme_override_styles/pressed = SubResource("StyleBoxFlat_64y2j")
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("ButtonGroup_udlbk")
+text = "HOLD"
+script = ExtResource("5_64y2j")
+metadata/_custom_type_script = "uid://bxl2hwwcycl0s"
+
+[node name="Tap" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/GameplaySettings/HBoxContainer2" unique_id=618826512]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+toggle_mode = true
+button_group = SubResource("ButtonGroup_udlbk")
+text = "TAP"
+script = ExtResource("5_64y2j")
+metadata/_custom_type_script = "uid://bxl2hwwcycl0s"
+
+[node name="ControlsExplanation" type="Label" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/GameplaySettings" unique_id=808375279]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("1_nfl8x")
+theme_type_variation = &"HeaderSmall"
+text = "HOLD_CONTROLS_EXPLANATION"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="PurchaseAdRemoval" type="Button" parent="OuterPanelContainer/ScrollContainer/SettingsContainer/GameplaySettings" unique_id=1421959637]
+visible = false
+custom_minimum_size = Vector2(130, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 1
+theme = ExtResource("1_nfl8x")
+theme_override_styles/normal = ExtResource("12_qwjhj")
+text = "PURCHASE_AD_REMOVAL"
+script = ExtResource("5_64y2j")
+
 [node name="CloseButton" parent="OuterPanelContainer" unique_id=998217422 instance=ExtResource("2_u03vw")]
 layout_mode = 2
 mouse_filter = 1
@@ -362,17 +581,23 @@ theme = ExtResource("1_nfl8x")
 theme_type_variation = &"EmptyPanel"
 
 [connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/Label/Button" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_button_pressed"]
-[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/SoundButtons/SoundLabel/ConfirmDebug" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_confirm_debug_pressed"]
+[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/Label/ConfirmDebug" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_confirm_debug_pressed"]
 [connection signal="toggled" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/SoundButtons/MusicMute" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_music_mute_toggled"]
 [connection signal="toggled" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/SoundButtons/SFXMute" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_sfx_mute_toggled"]
-[connection signal="toggled" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/HBoxContainer2/HoldControls" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_hold_controls_toggled"]
-[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/HBoxContainer/AchievementsButton" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_achievements_button_pressed"]
-[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/HBoxContainer/LeaderboardsButton" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_leaderboards_button_pressed"]
-[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/LanguageSelect" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_language_select_pressed"]
-[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/SkinSelect" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_skin_select_pressed"]
-[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/EnableCloud" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_enable_cloud_pressed"]
-[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/DebugSettings" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_debug_settings_pressed"]
-[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/Tutorial" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_tutorial_pressed"]
-[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/PurchaseAdRemoval" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_purchase_ad_removal_pressed"]
+[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/DoubleButtons/Left/AchievementsButton" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_achievements_button_pressed"]
+[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/DoubleButtons/Left/Gameplay" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_gameplay_pressed"]
+[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/DoubleButtons/Left/Saves" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_saves_pressed"]
+[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/DoubleButtons/Right/LeaderboardsButton" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_leaderboards_button_pressed"]
+[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/DoubleButtons/Right/Audio" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_audio_pressed"]
+[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/DoubleButtons/Right/Language" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_language_select_pressed"]
 [connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/Credits" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_credits_pressed"]
 [connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen/ConsentFormButton" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SettingsScreen" method="_on_consent_form_button_pressed"]
+[connection signal="toggled" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings/Music/MusicMute" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings" method="_on_music_mute_toggled"]
+[connection signal="value_changed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings/Music/MusicSlider" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings" method="_on_music_slider_value_changed"]
+[connection signal="toggled" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings/SFX/SFXMute" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings" method="_on_sfx_mute_toggled"]
+[connection signal="value_changed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings/SFX/SFXSlider" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SoundSettings" method="_on_sfx_slider_value_changed"]
+[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SaveSettings/EnableCloud" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SaveSettings" method="_on_enable_cloud_pressed"]
+[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SaveSettings/DisableCloud" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SaveSettings" method="_on_disable_cloud_pressed"]
+[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/SaveSettings/Delete saves" to="OuterPanelContainer/ScrollContainer/SettingsContainer/SaveSettings" method="_on_delete_saves_pressed"]
+[connection signal="toggled" from="OuterPanelContainer/ScrollContainer/SettingsContainer/GameplaySettings/HBoxContainer2/Hold" to="OuterPanelContainer/ScrollContainer/SettingsContainer/GameplaySettings" method="_on_hold_controls_toggled"]
+[connection signal="pressed" from="OuterPanelContainer/ScrollContainer/SettingsContainer/GameplaySettings/PurchaseAdRemoval" to="OuterPanelContainer/ScrollContainer/SettingsContainer/GameplaySettings" method="_on_purchase_ad_removal_pressed"]
