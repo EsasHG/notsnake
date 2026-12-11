@@ -1,0 +1,150 @@
+[gd_resource type="Resource" script_class="DogSkin" format=3 uid="uid://x5vmscx6o3dm"]
+
+[ext_resource type="Texture2D" uid="uid://cy8x7kfdc7clb" path="res://Assets/Dogs/Skins/skins_colorChanges/alien_red/BODY_SEGMENT_C_ALIEN_RED.png" id="1_f1jrd"]
+[ext_resource type="Texture2D" uid="uid://bqqjb3vj5cunh" path="res://Assets/Dogs/Skins/skins_colorChanges/alien_red/BUTT_C_ALIEN_RED.png" id="2_ny7ul"]
+[ext_resource type="Texture2D" uid="uid://denoe6gr8pdq8" path="res://Assets/Dogs/Skins/skins_colorChanges/alien_red/FACES_C_ALIEN_RED.png" id="3_lon3w"]
+[ext_resource type="Texture2D" uid="uid://rpsnijqnwd8h" path="res://Assets/Dogs/Skins/skins_colorChanges/SKINS_MENU_icons/menuicon_alien_red.png" id="4_hebnk"]
+[ext_resource type="Texture2D" uid="uid://3lfp2c8symfw" path="res://Assets/Dogs/Skins/skins_colorChanges/alien_red/newdog_LegsBACK_sheet_C_ALIEN_RED.png" id="5_dvi3v"]
+[ext_resource type="Texture2D" uid="uid://pu372tleet0q" path="res://Assets/Dogs/Skins/skins_colorChanges/alien_red/newdog_legsFRONT_sheet_C_ALIEN_RED.png" id="6_t2wtg"]
+[ext_resource type="Script" uid="uid://b7y2kj325h7uv" path="res://Assets/Dogs/Skins/dog_skin.gd" id="7_jnmv5"]
+[ext_resource type="Texture2D" uid="uid://cfkh5f85ebbi" path="res://Assets/Dogs/Skins/skins_colorChanges/alien_red/TAIL_C_ALIEN_RED.png" id="8_6rwww"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ojoik"]
+atlas = ExtResource("3_lon3w")
+region = Rect2(0, 0, 43, 37)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8wyp3"]
+atlas = ExtResource("3_lon3w")
+region = Rect2(43, 0, 43, 37)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_13cs4"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ojoik")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8wyp3")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_asdwc"]
+atlas = ExtResource("5_dvi3v")
+region = Rect2(0, 0, 32, 77)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wbaus"]
+atlas = ExtResource("5_dvi3v")
+region = Rect2(32, 0, 32, 77)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1cy4t"]
+atlas = ExtResource("5_dvi3v")
+region = Rect2(64, 0, 32, 77)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mv2wu"]
+atlas = ExtResource("5_dvi3v")
+region = Rect2(96, 0, 32, 77)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_drsow"]
+atlas = ExtResource("5_dvi3v")
+region = Rect2(128, 0, 32, 77)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_0tj8b"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_asdwc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wbaus")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1cy4t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mv2wu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_drsow")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 10.0
+}]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s67vt"]
+atlas = ExtResource("6_t2wtg")
+region = Rect2(0, 0, 32, 60)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_unksw"]
+atlas = ExtResource("6_t2wtg")
+region = Rect2(32, 0, 32, 60)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0opqx"]
+atlas = ExtResource("6_t2wtg")
+region = Rect2(64, 0, 32, 60)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w6yr1"]
+atlas = ExtResource("6_t2wtg")
+region = Rect2(96, 0, 32, 60)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ju7hv"]
+atlas = ExtResource("6_t2wtg")
+region = Rect2(128, 0, 32, 60)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_a3014"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s67vt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_unksw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0opqx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w6yr1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ju7hv")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 10.0
+}]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o8i6l"]
+atlas = ExtResource("8_6rwww")
+region = Rect2(0, 0, 21, 21)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_cqvr3"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o8i6l")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[resource]
+script = ExtResource("7_jnmv5")
+head = SubResource("SpriteFrames_13cs4")
+legs_front = SubResource("SpriteFrames_a3014")
+legs_back = SubResource("SpriteFrames_0tj8b")
+butt = ExtResource("2_ny7ul")
+tail = SubResource("SpriteFrames_cqvr3")
+body_segment = ExtResource("1_f1jrd")
+legs_front_offset = Vector2(0, -5)
+legs_back_offset = Vector2(0, 15.145)
+body_offset = Vector2(0, -16.105)
+butt_offset = Vector2(0, -30.945)
+tail_offset = Vector2(-1, -12)
+icon = ExtResource("4_hebnk")
+price = 30
+metadata/_custom_type_script = "uid://b7y2kj325h7uv"
