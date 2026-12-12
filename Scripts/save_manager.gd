@@ -227,7 +227,7 @@ func _set_settings_save_content(node_data: Dictionary) -> void:
 			Logging.error("Invalid dog found in save file: " + node_data["dog"])
 			GlobalInputMap.dogs_selected[0] = "DEFAULT"
 		else:
-			GlobalInputMap.skins_selected[0] = node_data["dog"]
+			GlobalInputMap.dogs_selected[0] = node_data["dog"]
 	if node_data.has("dogSkin"):
 		##Fixing save backwards compatibility
 		if node_data["dogSkin"] == "BASSET":

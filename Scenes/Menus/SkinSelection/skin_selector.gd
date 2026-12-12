@@ -18,6 +18,8 @@ extends Control
 @onready var dog_name: Label = $MarginContainer/VBoxContainer/DogVisual/HBoxContainer/Control/DogName
 
 @onready var locked_back_button: Button = $MarginContainer/VBoxContainer/SkinSelection/ChoicePanel/VBoxContainer/ScrollContainer/InnerContainer/LockedMessageContainer/BackButton
+@onready var hat_button_group : ButtonGroup = ButtonGroup.new();
+@onready var color_button_group : ButtonGroup = ButtonGroup.new();
 
 const ICON_BUTTON = preload("uid://csw1duo5yljwy")
 const LOCKED_ICON = preload("uid://bq331b3dfslw5")
@@ -98,6 +100,7 @@ func _on_viewport_changed() -> void:
 
 func _create_hat_buttons() -> void:
 	var hat_button_container = hat_select_screen.get_child(0)
+	
 	for c in hat_button_container.get_children():
 		c.queue_free()
 	
@@ -108,17 +111,20 @@ func _create_hat_buttons() -> void:
 	
 	for key:String in keys:
 		treat_label.text = tr("CURRENCY") + ": " + str(GameSettings.total_treats)
-		
 		var hat_info:Dictionary = GlobalInputMap.hats[key]
 		var button : Button = ICON_BUTTON.instantiate()
+		if key == _current_hat:
+			button.set_pressed_no_signal(true)	
 		button.icon = hat_info.texture
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		button.set_meta("item_id", key)
 		hat_button_container.add_child(button)
 		
+		##only use button group for unlocked stuff. Means we have to move into when unlocked.
 		if !hat_info.unlocked: 
 			var locked = LOCKED_ICON.instantiate()
 			button.add_child(locked)
-			
+			button.toggle_mode = false
 			if hat_info.has("price"):
 				var label = Label.new()
 				label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE,Control.PRESET_MODE_KEEP_SIZE)
@@ -130,8 +136,8 @@ func _create_hat_buttons() -> void:
 				button.pressed.connect(_on_locked_item_pressed.bind(key))
 			else:
 				button.pressed.connect(_on_locked_hat_pressed.bind(key))
-				
 		else:
+			button.button_group = hat_button_group
 			button.pressed.connect(_on_hat_selected.bind(key))
 	
 	
@@ -140,7 +146,6 @@ func _create_skin_buttons() -> void:
 	var color_button_container = color_select_screen.get_child(0)
 	for c in color_button_container.get_children():
 		c.queue_free()
-		
 	var skin_names = GlobalInputMap.dogs[_current_dog].keys()
 	skin_names.sort_custom(func(a,b): 
 			if (GlobalInputMap.dogs[_current_dog][a].unlocked || GlobalInputMap.dogs[_current_dog][b].unlocked):
@@ -152,13 +157,22 @@ func _create_skin_buttons() -> void:
 		var skin:DogSkin = GlobalInputMap.dogs[_current_dog][key]
 		var button : Button = ICON_BUTTON.instantiate()
 		button.icon = skin.icon
-		button.self_modulate = skin.modulate
+		button.add_theme_color_override("icon_normal_color",skin.modulate)
+		button.add_theme_color_override("icon_pressed_color",skin.modulate)
+		button.add_theme_color_override("icon_focus_color",skin.modulate)
+		button.add_theme_color_override("icon_hover_color",skin.modulate)
+		button.add_theme_color_override("icon_hover_pressed_color",skin.modulate)
+		#button.self_modulate = skin.modulate
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		button.set_meta("item_id", key)
+		if key == _current_skin:
+			button.set_pressed_no_signal(true)	
 		color_button_container.add_child(button)
 		
 		if !skin.unlocked: 
 			var locked = LOCKED_ICON.instantiate()
 			button.add_child(locked)
+			button.toggle_mode = false
 			button.pressed.connect(_on_locked_item_pressed.bind(key))
 			var label = Label.new()
 			label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE,Control.PRESET_MODE_KEEP_SIZE)
@@ -169,8 +183,8 @@ func _create_skin_buttons() -> void:
 			button.add_child(label)
 		else:
 			button.pressed.connect(_on_skin_selected.bind(key))
+			button.button_group = color_button_group
 	
-
 
 func _on_main_screen_back() -> void:
 	_confirm_choices()
@@ -276,6 +290,19 @@ func _locked_container_back() -> void:
 	else:
 		color_select_screen.visible = false
 		hat_select_screen.visible = true
+		
+	_find_button(color_select_screen.get_child(0), _current_skin)
+	
+	
+func _find_button(container, item_id: String) -> void:
+	var button_index:int = container.get_children().find_custom(func(a ):
+		if a.has_meta("item_id") and a.get_meta("item_id") == item_id:
+			return true
+		else:
+			return false
+		)
+	var current_button = container.get_child(button_index)
+	current_button.toggled.emit(true)
 
 
 func _on_change_hat_pressed() -> void:
@@ -354,7 +381,7 @@ func _on_right_arrow_pressed() -> void:
 	else:
 		_considering_item = new_dog
 		_on_locked_item_pressed(new_dog)
-
+	
 
 func _on_close_button_pressed() -> void:
 	_confirm_choices()

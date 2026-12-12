@@ -6,7 +6,7 @@
 [ext_resource type="AudioStream" uid="uid://vsxwvpth1gna" path="res://Assets/Sound/bark.mp3" id="4_it6ej"]
 [ext_resource type="Texture2D" uid="uid://espi8xvrclq6" path="res://Assets/Dogs/cosmetics/hat_crown.png" id="5_it6ej"]
 [ext_resource type="Texture2D" uid="uid://bywajg5yonlif" path="res://Assets/UI/arrow.png" id="9_50el2"]
-[ext_resource type="SpriteFrames" uid="uid://bdhta2cfuy4pa" path="res://Assets/Dogs/SF_TAILS-sheet.tres" id="9_xuah4"]
+[ext_resource type="SpriteFrames" uid="uid://bdhta2cfuy4pa" path="res://Assets/Dogs/OutlinedDog/SF_TAILS-sheet.tres" id="9_xuah4"]
 [ext_resource type="Texture2D" uid="uid://76dljaeimam1" path="res://Assets/Dogs/OutlinedDog/BUTT_C.png" id="10_m7s8p"]
 [ext_resource type="SpriteFrames" uid="uid://b0d8ss37lqdgn" path="res://Assets/Dogs/OutlinedDog/SF_newdog_legsBACK_C.tres" id="10_xuah4"]
 [ext_resource type="Texture2D" uid="uid://cqa6r0md8lct2" path="res://Assets/Dogs/OutlinedDog/TAIL_C.png" id="11_ei6el"]
@@ -72,7 +72,6 @@ texture_filter = 1
 texture = ExtResource("10_m7s8p")
 
 [node name="Tail2" type="Sprite2D" parent="Butt/ButtSprite" unique_id=259912928]
-visible = false
 texture_filter = 1
 position = Vector2(0, -11)
 texture = ExtResource("11_ei6el")
@@ -83,7 +82,6 @@ region_rect = Rect2(7, 3, 6, 14)
 texture_filter = 1
 position = Vector2(1, -11)
 sprite_frames = ExtResource("9_xuah4")
-frame_progress = 0.90881026
 
 [node name="Legs_back" type="AnimatedSprite2D" parent="Butt/ButtSprite" unique_id=291010464]
 z_index = -1
