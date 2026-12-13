@@ -38,9 +38,10 @@ func _ready() -> void:
 		_on_skip_pressed()
 	else:
 		skip_button.pressed.connect(_on_skip_pressed)
-
+		skip_button.visible = false
 func startBubbleCutscene():
 	bubble_dog.visible = true
+	skip_button.visible = true
 	if not skipEntireCutscene:
 		activeBubbleTimer = _create_timer(1)
 		activeBubbleTimer.timeout.connect(func():
@@ -52,18 +53,7 @@ func startBubbleCutscene():
 		)
 	else:
 		_on_skip_pressed()
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-#func _process(_delta: float) -> void:
-	#if(Input.is_action_just_pressed("Press")):
-		#if(activeBubbleTween != null 
-		#&& activeBubbleTween.is_valid() 
-		#&& activeBubbleTween.is_running()):
-			#activeBubbleTween.pause()
-			#activeBubbleTween.custom_step(1.0)
-		#else:
-			#if(activeBubbleTimer != null):
-				#activeBubbleTimer.time_left = 0
-		#skip = true
+
 
 
 func change_direction() -> void:
@@ -90,11 +80,6 @@ func bubbleOut():
 			)
 		activeBubbleTimer = timer
 	
-	#var tween = get_tree().create_tween()
-	#tween.set_ease(Tween.EASE_IN)
-	#tween.tween_property(activeBubble, "modulate:a", 0, 2)
-	#tween.tween_callback(deleteBubble)
-	
 
 func deleteBubble():
 	activeBubble.queue_free()
@@ -113,7 +98,6 @@ func deleteBubble():
 			return	
 	bubblesSpawned+=1
 	activeBubble = bubble
-#	bubble.global_position = bubblePos
 	
 	activeBubble.modulate.a = 0	
 	activeBubble.visible = true
@@ -130,15 +114,10 @@ func showMenu():
 	var mainMenu = null
 	if GameSettings.game_mode == GameSettings.GAME_MODE.SINGLE_PLAYER:
 		mainMenu = UINavigator.open_from_scene(MAIN_MENU,false,true)
-		#queue_free()
-		#mainMenu = MAIN_MENU.instantiate()
 	else:
 		mainMenu = UINavigator.open_from_scene(ARENA_MENU,false,true)
 		$MapTutorial1.reparent(mainMenu)
 		$BubbleCamera.reparent(mainMenu)
-		#mainMenu = ARENA_MENU.instantiate()
-		
-	#UINavigator.open(mainMenu, false)
 	if levelSelect:
 		mainMenu.open_level_select()
 
@@ -168,4 +147,3 @@ func _on_skip_pressed() -> void:
 		get_child(i).queue_free()
 		
 	showMenu()
-	pass # Replace with function body.

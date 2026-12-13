@@ -1,22 +1,21 @@
 extends Area2D
 
 class_name PlayerDog
-@export var speed_settings : Dictionary={ 
-	GameSettings.DIFFICULTY.EASY: 0.6,
-	GameSettings.DIFFICULTY.NORMAL: 0.75,
-	GameSettings.DIFFICULTY.HARD: 0.9,
-	GameSettings.DIFFICULTY.INSANE: 1.15,
-}
+
 
 @export var ROTATE_SPEED = 5
 @export var MOVE_SPEED = 1
-@export var OVERALL_SPEED = 0.9
 @export var MIN_ARROW_DIST = 120
 @export var MAX_ARROW_DIST = 150
 @export var playerControl = false
 @export var iframes_time : float = 0.3
-
 @onready var prevPos : Vector2 = position
+
+## This is now controlled by difficulty. See difficulty.gd 
+@export var OVERALL_SPEED = 0.9
+## This is now controlled by difficulty. See difficulty.gd 
+@export var spawnTime : float = 0.02
+
 const DOG_SEGMENT = preload("uid://b64vm8vof02aj")
 
 @onready var pickupSpawner : PickupSpawner = get_tree().root.find_child("PickupSpawner", true, false)
@@ -33,11 +32,10 @@ const DOG_SEGMENT = preload("uid://b64vm8vof02aj")
 
 var iframes_timer : Timer
 
-var prevPositionsArr = []
+#var prevPositionsArr = []
 var playerID = -1
 var spritesToAdd = 0
 var timer : float = 0.0
-var spawnTime : float = 0.02
 var prevLeft : Vector2 = Vector2(1,0)
 var prevDir : int = -1
 var _invulnerable = true 
@@ -47,6 +45,7 @@ var segments : Array[Node2D]
 var canAddSprites = true
 var segment_sprite : Texture2D
 
+## This is now controlled by difficulty. See difficulty.gd 
 var segmentsPerSection = 20
 var move = true
 var rotateRight = false
@@ -55,11 +54,12 @@ var arrowTarget : Vector2
 
 func _ready() -> void:
 	Logging.logMessage("Player ready!")
-	OVERALL_SPEED = speed_settings[GameSettings.difficulty]
-	GameSettings.on_difficulty_changed.connect(func(new_difficulty):
-		OVERALL_SPEED = speed_settings[new_difficulty]
-		)
-	
+	OVERALL_SPEED = Difficulty.get_player_speed() #speed_settings[Difficulty.difficulty]
+	#GameSettings.on_difficulty_changed.connect(func(new_difficulty):
+		#OVERALL_SPEED = Difficulty.get_player_speed()
+		#)
+	spawnTime = Difficulty.get_player_segment_spawn_time()
+	segmentsPerSection = Difficulty.get_player_segments_per_section()
 	_invulnerable = true
 	iframes_timer = Timer.new()
 	iframes_timer.name = "IFramesTimer"
@@ -73,8 +73,9 @@ func _ready() -> void:
 	tail.play("default")
 	add_sprite()
 	get_tree().create_timer(1.0).timeout.connect(func(): butt.get_child(0).disabled = false)
-
+	print(spawnTime)
 	add_sibling.call_deferred(segmentParent)
+	
 	butt.reparent(segmentParent,false)
 	
 	
@@ -161,17 +162,17 @@ func _process(delta: float) -> void:
 		if(spritesToAdd > 0):
 			s = DOG_SEGMENT.instantiate()
 			s.get_child(1).texture = segment_sprite
-			segmentParent.add_child.call_deferred(s)
+			segmentParent.add_child(s)
 			spritesToAdd-=1
 			
 		else:
 			s = segments.pop_back()
 			s.visible = true
-			s.get_child(0).disabled = true ##child 0 is collision shape
+			s.get_child(0).disabled = true ##child 0 is collision shape. Disable to not die instantly
 			if(!hindLegs.is_playing()):
 				hindLegs.play()
 			
-		#why this??
+		#Enable so we can start colliding with it again.
 		if(segments.size() > 10):
 			segments[10].get_child(0).disabled = false
 			
@@ -184,11 +185,15 @@ func _process(delta: float) -> void:
 		
 		segments.push_front(s)
 		
-		butt.position = segments.back().position
-		butt.rotation = segments.back().rotation
+	if segments.size() > 0:
+		var t = 0.8
+		#butt.position = segments.back().position
+		butt.position = lerp(butt.position, segments.back().position, t)
+		#butt.rotation = segments.back().rotation
+		butt.rotation = lerp_angle(butt.rotation, segments.back().rotation, t)
 		segments.back().visible = false
 		segments[segments.size()-2].visible = true
-	prevPositionsArr.push_front([position, rotation])
+	#prevPositionsArr.push_front([position, rotation])
 	
 	prevPos = position
 	prevLeft = left
@@ -225,6 +230,7 @@ func _on_area_entered(area: Area2D) -> void:
 		GameSettings.player_lost(self)
 		if area.is_in_group("DogSegment"):
 			Logging.logMessage("Collided with self!")
+			AchievementManager.unlock_achievement("Dog knot")
 		move = false
 		playerControl = false
 		segmentParent.queue_free()
@@ -292,3 +298,7 @@ func set_hat(hat_id:String):
 #why is this here
 func _on_controls_changed(_hold_controls:bool):
 	rotateRight = false 
+	
+	
+func _exit_tree() -> void:
+	segmentParent.queue_free()

@@ -15,7 +15,7 @@ config/version="1.0.1"
 run/main_scene="uid://2rjb4w7s6uto"
 config/features=PackedStringArray("4.7", "Mobile")
 boot_splash/use_filter=false
-boot_splash/image="res://Assets/Dogs/OutlinedDog/FACES_FIX_C.png"
+boot_splash/image="uid://br21lo6rpcuvq"
 config/icon="uid://bp1qs2tnveae5"
 
 [autoload]

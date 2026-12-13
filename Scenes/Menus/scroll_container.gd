@@ -35,7 +35,6 @@ func update_size() -> void:
 	if GameSettings.adManager.banner_ad_showing:
 		var banner_y = GameSettings.adManager.banner_ad_size.y
 		max_y -= banner_y
-	
 	if not is_instance_valid(child):
 		child = get_child(0) as Control
 	var margin_top = get_theme_stylebox("panel").get_margin(SIDE_TOP) 

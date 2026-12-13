@@ -2,21 +2,22 @@ extends Node
 class_name PlayGamesIDs
 
 static var leaderboards : Dictionary = {
-	GameSettings.DIFFICULTY.EASY: 
+	
+	Difficulty.DIFFICULTY.VERY_EASY: 
+	{
+		"FIELD" = "CgkIso_-xZsLEAIQIg",
+		"PARK" = "CgkIso_-xZsLEAIQIw",
+		"WINTER" = "CgkIso_-xZsLEAIQJA",
+		"FOREST" = "CgkIso_-xZsLEAIQJQ",
+	},
+	Difficulty.DIFFICULTY.EASY: 
 	{
 		"FIELD" = "CgkIso_-xZsLEAIQFg",
 		"PARK" = "CgkIso_-xZsLEAIQGQ",
 		"WINTER" = "CgkIso_-xZsLEAIQHA",
 		"FOREST" = "CgkIso_-xZsLEAIQHw",
 	},
-	GameSettings.DIFFICULTY.NORMAL:
-	{
-		"FIELD" = "CgkIso_-xZsLEAIQFw",
-		"PARK" = "CgkIso_-xZsLEAIQGg",
-		"WINTER" = "CgkIso_-xZsLEAIQHQ",
-		"FOREST" = "CgkIso_-xZsLEAIQIA",
-	},
-	GameSettings.DIFFICULTY.HARD: 
+	Difficulty.DIFFICULTY.NORMAL:
 	{
 		"FIELD" = "CgkIso_-xZsLEAIQAw",
 		"PARK" = "CgkIso_-xZsLEAIQAQ",
@@ -25,7 +26,14 @@ static var leaderboards : Dictionary = {
 		"FOREST" = "CgkIso_-xZsLEAIQBg",
 		"WINTER" = "CgkIso_-xZsLEAIQEQ",
 	},
-	GameSettings.DIFFICULTY.INSANE:
+	Difficulty.DIFFICULTY.HARD: 
+	{
+		"FIELD" = "CgkIso_-xZsLEAIQFw",
+		"PARK" = "CgkIso_-xZsLEAIQGg",
+		"WINTER" = "CgkIso_-xZsLEAIQHQ",
+		"FOREST" = "CgkIso_-xZsLEAIQIA",
+	},
+	Difficulty.DIFFICULTY.INSANE:
 	{
 		"FIELD" = "CgkIso_-xZsLEAIQGA",
 		"PARK" = "CgkIso_-xZsLEAIQGw",

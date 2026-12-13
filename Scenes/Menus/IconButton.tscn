@@ -14,5 +14,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
 theme = ExtResource("1_6c253")
+toggle_mode = true
 icon_alignment = 1
 expand_icon = true

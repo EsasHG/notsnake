@@ -1,0 +1,58 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://c7gxrq3nfrw5p"]
+
+[ext_resource type="Texture2D" uid="uid://ci5m47j875fwu" path="res://Assets/Dogs/dog2_basset_chunky/basset_TAILS_chunk.png" id="1_87awi"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qvoyc"]
+atlas = ExtResource("1_87awi")
+region = Rect2(0, 0, 23, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2bums"]
+atlas = ExtResource("1_87awi")
+region = Rect2(25, 0, 21, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s3qs4"]
+atlas = ExtResource("1_87awi")
+region = Rect2(46, 0, 21, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_svbfn"]
+atlas = ExtResource("1_87awi")
+region = Rect2(0, 0, 23, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ovm66"]
+atlas = ExtResource("1_87awi")
+region = Rect2(46, 0, 23, 21)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gmiaa"]
+atlas = ExtResource("1_87awi")
+region = Rect2(67, 0, 21, 21)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qvoyc")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2bums")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s3qs4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_svbfn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ovm66")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gmiaa")
+}],
+"loop": 1,
+"name": &"default_old_1",
+"speed": 5.0
+}]

@@ -6,10 +6,9 @@ signal _files_loaded(success:bool)
 signal game_saved(success:bool,to_cloud:bool)
 signal age_group_saved(success:bool)
 signal cloud_settings_saved(success:bool)
+signal saves_deleted(success:bool)
 
-const SETTINGS_FILE = "settings.save"
-const SCORES_FILE = "savegame.save"
-const UNLOCKS_FILE = "unlocks.save"
+const LOCAL_SAVE_FILE = "user://cloud_save.save"
 const CLOUD_SETTINGS_FILE = "user://cloud_settings.save"
 const AGE_GROUP_FILE = "user://age_group.save"
 
@@ -134,15 +133,28 @@ func save_game() -> void:
 
 
 func _delete_saves() -> void:
+	Logging.logMessage("Deleting saves!")
 	if cloud_save_enabled:
 		snapshotClient.delete_snapshot(_save_file_name)
-	DirAccess.remove_absolute(SETTINGS_FILE)
-	DirAccess.remove_absolute(SCORES_FILE)
-	DirAccess.remove_absolute(UNLOCKS_FILE)
-	DirAccess.remove_absolute(CLOUD_SETTINGS_FILE)
-	DirAccess.remove_absolute(AGE_GROUP_FILE)
+	var error = DirAccess.remove_absolute(LOCAL_SAVE_FILE)
+	if error != Error.OK:
+		Logging.error("Error deleting local save file! Error: " + error_string(error))
+		saves_deleted.emit(false)
+		return
+	error = DirAccess.remove_absolute(CLOUD_SETTINGS_FILE)
+	if error != Error.OK:
+		Logging.error("Error deleting local save file! Error: " + error_string(error))
+		saves_deleted.emit(false)
+		return
+	error = DirAccess.remove_absolute(AGE_GROUP_FILE)
+	if error != Error.OK:
+		Logging.error("Error deleting local save file! Error: " + error_string(error))
+		saves_deleted.emit(false)
+		return
+		
+	saves_deleted.emit(true)
 
-	
+
 func _load_from_cloud() -> bool:
 	if snapshotClient:
 		snapshotClient.load_snapshots(_force_cloudsave_reload)
@@ -157,7 +169,7 @@ func _load_from_cloud() -> bool:
 func _load_from_local() -> bool: 
 	Logging.logMessage("Looking for locally saved file.")
 	var result : bool
-	var save_file = FileAccess.open("user://cloud_save.save", FileAccess.READ)
+	var save_file = FileAccess.open(LOCAL_SAVE_FILE, FileAccess.READ)
 	if save_file == null:
 		Logging.error("Error opening file user://cloud_save.save: " + error_string(FileAccess.get_open_error()))
 		result = false
@@ -165,7 +177,11 @@ func _load_from_local() -> bool:
 		var buffer = save_file.get_buffer(save_file.get_length())
 		var node_data : Dictionary = bytes_to_var(buffer)
 		_set_settings_save_content(node_data["settings"])
-		_set_score_save_content(node_data["scores"])
+		if node_data.has("scores"):
+			_set_score_save_content(node_data["scores"])
+		elif node_data.has("highScores"):
+			_set_score_save_content(node_data["highScores"])
+			
 		_set_unlocks_save_content(node_data["unlocks"])
 		result = true
 	_files_loaded.emit(result)
@@ -227,7 +243,7 @@ func _set_settings_save_content(node_data: Dictionary) -> void:
 			Logging.error("Invalid dog found in save file: " + node_data["dog"])
 			GlobalInputMap.dogs_selected[0] = "DEFAULT"
 		else:
-			GlobalInputMap.skins_selected[0] = node_data["dog"]
+			GlobalInputMap.dogs_selected[0] = node_data["dog"]
 	if node_data.has("dogSkin"):
 		##Fixing save backwards compatibility
 		if node_data["dogSkin"] == "BASSET":
@@ -259,16 +275,19 @@ func _set_settings_save_content(node_data: Dictionary) -> void:
 func _get_score_save_content() -> Dictionary:
 	var scores:Dictionary
 	for map_name in GlobalInputMap.Maps:
-		scores[map_name] = GlobalInputMap.Maps[map_name].high_score
+		scores[map_name] = GlobalInputMap.Maps[map_name].high_scores
 	return scores
 	
 
 func _set_score_save_content(node_data: Dictionary) -> void:
-	if node_data.has("highScores"):
-		for map_name in node_data["highScores"]:
-			if GlobalInputMap.Maps.has(map_name) and GlobalInputMap.Maps[map_name].high_score < node_data["highScores"][map_name]:
-				GlobalInputMap.Maps[map_name].high_score = node_data["highScores"][map_name]
-
+	node_data["FIELD"] = 10
+	for map_name in node_data:
+		if GlobalInputMap.Maps.has(map_name):
+			if node_data[map_name] is Dictionary:
+				GlobalInputMap.Maps[map_name].high_scores = node_data[map_name]
+			else:
+				if GlobalInputMap.Maps[map_name].high_scores[Difficulty.DIFFICULTY.NORMAL] < node_data[map_name]:
+					GlobalInputMap.Maps[map_name].high_scores[Difficulty.DIFFICULTY.NORMAL] = node_data[map_name]
 
 func _get_unlocks_save_content() -> Dictionary:
 	##Find unlocked maps
@@ -305,13 +324,11 @@ func _set_unlocks_save_content(node_data: Dictionary) -> void:
 			if GlobalInputMap.Maps.has(map):
 				GlobalInputMap.Maps[map].unlocked = true
 	
-
 	if node_data.has("unlocked_hats"):
 		var unlocked_hats : Array = node_data["unlocked_hats"]
 		for hat in unlocked_hats:
 			GlobalInputMap.hats[hat].unlocked = true
-
-
+			
 	if node_data.has("unlocked_skins"):
 		var unlocked_skins:Array = node_data["unlocked_skins"]
 		for skin:String in unlocked_skins:
@@ -387,7 +404,7 @@ func _save_to_cloud() -> bool:
 	var save_bytes:PackedByteArray  = _create_save_content()
 	
 	# Saving file locally first.
-	var save_file = FileAccess.open("user://cloud_save.save", FileAccess.WRITE)
+	var save_file = FileAccess.open(LOCAL_SAVE_FILE, FileAccess.WRITE)
 	save_file.store_buffer(save_bytes)
 	var saved_local: bool = save_file.store_buffer(save_bytes)
 	if !saved_local:
@@ -423,10 +440,10 @@ func _on_game_saved(is_saved: bool, save_data_name: String, save_data_descriptio
 
 func _save_to_local() -> void:
 	var save_bytes:PackedByteArray  = _create_save_content()
-	var save_file = FileAccess.open("user://cloud_save.save", FileAccess.WRITE)
+	var save_file = FileAccess.open(LOCAL_SAVE_FILE, FileAccess.WRITE)
 	var saved: bool = save_file.store_buffer(save_bytes)
 	if !saved:
-		Logging.logMessage("Error saving age group: " + error_string(save_file.get_error()))
+		Logging.logMessage("Error saving save file: " + error_string(save_file.get_error()))
 	game_saved.emit(saved,false)
 
 	

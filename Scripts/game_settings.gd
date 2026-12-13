@@ -8,7 +8,7 @@ signal on_gameUnpaused()
 signal on_pickupSpawned(pickup:Area2D)
 signal on_mainMenuOpened()
 signal on_controls_changed(holdControls:bool)
-signal on_difficulty_changed(new_difficulty:DIFFICULTY)
+#signal on_difficulty_changed(new_difficulty:Difficulty.DIFFICULTY)
 signal on_dogSkinChanged(dog_id,skin_id:String)
 signal on_dogHatChanged(hat:String)
 signal on_viewportChanged()
@@ -31,12 +31,9 @@ var currentScore : int = 0:
 
 enum GAME_MODE {LAST_DOG_STANDING, TIME, SCORE, SINGLE_PLAYER}
 var game_mode :GAME_MODE = GAME_MODE.SINGLE_PLAYER
-enum DIFFICULTY {EASY, NORMAL, HARD, INSANE}
-var difficulty : DIFFICULTY = DIFFICULTY.NORMAL
 var age_group : AdManager.AGE_GROUP = AdManager.AGE_GROUP.UNSPECIFIED
-
 @onready var game_timer : Timer = Timer.new()
-var round_time_seconds:int = 60 
+var round_time_seconds:int = 60
 var lives = 1
 var game_running:bool = false
 var language = "automatic"
@@ -161,12 +158,13 @@ func _on_files_loaded(success : bool) -> void:
 		setSFXMuted(sfxMuted)
 		setMusicMuted(musicMuted)
 		await get_tree().process_frame
-		UINavigator.open_from_scene(LANGUAGE_SELECT_MENU)
+		UINavigator.open_from_scene(LANGUAGE_SELECT_MENU,true,true)._hide_close_button()
 		game_startup_loading_screen.visible = false
 		await on_languageSelected
+		UINavigator.force_back()
 		game_startup_loading_screen.visible = true
 		
-		
+
 	file_loading_finished = true
 	_check_show_neutral_age_screen()
 	
@@ -260,6 +258,7 @@ func mainMenu():
 						transition.transition_out()
 						)
 				)
+	print_orphan_nodes()
 
 
 func startGame():
@@ -336,8 +335,8 @@ func game_over():
 		currentWorld.queue_free()
 		currentWorld = null
 		
-	if currentScore > GlobalInputMap.Maps[currentMap].high_score:
-		GlobalInputMap.Maps[currentMap].high_score = currentScore
+	if currentScore > GlobalInputMap.Maps[currentMap].high_scores[Difficulty.difficulty]:
+		GlobalInputMap.Maps[currentMap].high_scores[Difficulty.difficulty] = currentScore
 
 	## This should work, but only if the maps in GlobalInputMap are in the right order, 
 	## and unlock condition is always 20 points on the previous map...
@@ -397,7 +396,7 @@ func increaseScore():
 
 
 func getCurrentMapHighScore():
-	return GlobalInputMap.Maps[currentMap].high_score
+	return GlobalInputMap.Maps[currentMap].high_scores[Difficulty.difficulty]
 
 
 func setMusicVol(in_vol : float):
@@ -439,9 +438,6 @@ func setControls(hold:bool):
 	on_controls_changed.emit(hold)
 	
 	
-func set_difficulty(new_difficulty : DIFFICULTY) -> void:
-	difficulty = new_difficulty
-	on_difficulty_changed.emit(difficulty)
 
 func remove_all_ads():
 	if adManager == null:
@@ -517,7 +513,7 @@ func _on_something_unlocked(unlock:String):
 
 func _create_transition() -> SceneTransition:
 	var transition : SceneTransition = SCENE_TRANSITION.instantiate()
-	mainGuiNode.add_child.call_deferred(transition)
+	mainGuiNode.add_child(transition)
 	return transition
 
 

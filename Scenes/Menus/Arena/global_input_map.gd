@@ -6,7 +6,7 @@ var ControllerIds: Array[int] = [0, 1, 2, 3]
 var hats_selected : Dictionary[int, String] = {0:"NONE"}
 var skins_selected : Dictionary[int, String] = {0:"DEFAULT"}
 var dogs_selected : Dictionary[int,String] = {0:"DEFAULT"}
-var Player_Controls_Selected : Dictionary[int, bool] = {0:true}
+var Player_Controls_Selected : Dictionary[int, bool] = {0:false}
 var Player_Lives: Dictionary[int,int] = {}
 var Player_Score: Dictionary[int,int] = {}
 var Player_Placement: Dictionary[int,int] = {}
@@ -15,19 +15,37 @@ var Maps: Dictionary = {
 		unlocked = true,
 		scene = load("uid://bmtfcin4sha1p"),
 		icon = load("uid://doqp1jkdlm1dk"),
-		high_score = 0,
+		high_scores = {
+			Difficulty.DIFFICULTY.VERY_EASY: 0,
+			Difficulty.DIFFICULTY.EASY: 0,
+			Difficulty.DIFFICULTY.NORMAL: 0,
+			Difficulty.DIFFICULTY.HARD: 0,
+			Difficulty.DIFFICULTY.INSANE: 0,
+		},
 	},
 	"PARK": {
 		unlocked = false,
 		scene = load("uid://tcsre6epm8ss"),
 		icon = load("uid://csxqseoegqggj"),
-		high_score = 0,
+		high_scores = {
+			Difficulty.DIFFICULTY.VERY_EASY: 0,
+			Difficulty.DIFFICULTY.EASY: 0,
+			Difficulty.DIFFICULTY.NORMAL: 0,
+			Difficulty.DIFFICULTY.HARD: 0,
+			Difficulty.DIFFICULTY.INSANE: 0,
+		},
 	},	
 	"WINTER": {
 		unlocked = false,
 		scene = load("uid://c614biqieqsc1"),
 		icon = load("uid://cacud1mwfip70"),
-		high_score = 0,
+		high_scores = {
+			Difficulty.DIFFICULTY.VERY_EASY: 0,
+			Difficulty.DIFFICULTY.EASY: 0,
+			Difficulty.DIFFICULTY.NORMAL: 0,
+			Difficulty.DIFFICULTY.HARD: 0,
+			Difficulty.DIFFICULTY.INSANE: 0,
+		},
 	},
 	#"SQUARE": {
 		#unlocked = false,
@@ -45,9 +63,17 @@ var Maps: Dictionary = {
 		unlocked = false,
 		scene = load("uid://dxkydv08bbemt"),
 		icon = load("uid://bhh584wkrqnpi"),
-		high_score = 0,
+		high_scores = {
+			Difficulty.DIFFICULTY.VERY_EASY: 0,
+			Difficulty.DIFFICULTY.EASY: 0,
+			Difficulty.DIFFICULTY.NORMAL: 0,
+			Difficulty.DIFFICULTY.HARD: 0,
+			Difficulty.DIFFICULTY.INSANE: 0,
+		},
 	},
 }
+
+
 var hats: Dictionary = {
 	"NONE": {
 		player_hat = null,
@@ -124,9 +150,17 @@ var dogs : Dictionary = {
 	},
 	"BASSET"  = {
 		"BASSET" = preload("uid://dma1wttfl715"),
+		"BASSET_BLACK" = preload("uid://ddhpqbxlk51s3"),
+		"BASSET_BLUE" = preload("uid://phgxgp58b75b"),
+		"BASSET_GRAY" = preload("uid://ce62n1mop2mde"),
+		"BASSET_LEMON" = preload("uid://cm8qwwgqwtfme"),
 	},
 	"ALIEN" = {
 		"ALIEN_GREEN" = preload("uid://bxvacllhjybkq"),
+		"ALIEN_GRAY" = preload("uid://chbarb8107qt7"),
+		"ALIEN_ORANGE" = preload("uid://mj5soohr6vpb"),
+		"ALIEN_RED" = preload("uid://x5vmscx6o3dm"),
+		"ALIEN_PURPLE" = preload("uid://0a011ppj6k1o"),
 	}
 }
 var dog_names :Dictionary = {

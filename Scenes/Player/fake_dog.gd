@@ -19,13 +19,14 @@ var segments: Array[Sprite2D]
 
 
 func _ready() -> void:
+	set_skin(GlobalInputMap.dogs_selected[0], GlobalInputMap.skins_selected[0])
+	set_hat(GlobalInputMap.hats_selected[0])
 	GameSettings.on_dogSkinChanged.connect(set_skin)
 	GameSettings.on_dogHatChanged.connect(set_hat)
 	head.play("default")
 	legs.play("default")
 	legs_back.play("default")
 	for i in 20:
-		print("adding sprite")
 		var sprite_holder = Node2D.new()
 		sprite_holder.global_rotation = deg_to_rad(segment_rot)*i
 		add_child(sprite_holder)
@@ -36,7 +37,7 @@ func _ready() -> void:
 		sprite_holder.add_child.call_deferred(sprite)
 		segments.append(sprite)
 	var node = Node2D.new()
-	node.global_rotation = deg_to_rad(segment_rot)*20
+	node.global_rotation = deg_to_rad(segment_rot)*21
 	add_child(node)
 
 	butt_sprite.reparent.call_deferred(node,false)

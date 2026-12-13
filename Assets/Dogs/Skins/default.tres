@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://dopkokna0w8sq" path="res://Assets/Dogs/TinyDog/tinydog_HEAD.png" id="4_ypfd1"]
 [ext_resource type="SpriteFrames" uid="uid://crm7qydlje76u" path="res://Assets/Dogs/OutlinedDog/SF_newdog_legsFRONT_C.tres" id="5_5ch5p"]
 [ext_resource type="Script" uid="uid://b7y2kj325h7uv" path="res://Assets/Dogs/Skins/dog_skin.gd" id="6_vypr2"]
-[ext_resource type="SpriteFrames" uid="uid://bdhta2cfuy4pa" path="res://Assets/Dogs/SF_TAILS-sheet.tres" id="7_yp7w7"]
+[ext_resource type="SpriteFrames" uid="uid://bdhta2cfuy4pa" path="res://Assets/Dogs/OutlinedDog/SF_TAILS-sheet.tres" id="7_yp7w7"]
 
 [resource]
 script = ExtResource("6_vypr2")
