@@ -1,6 +1,7 @@
 extends Control
 
 @onready var fake_dog: Node2D = $MarginContainer/VBoxContainer/DogVisual/HBoxContainer/Control/Control/FakeDog
+@onready var scroll_container: ScrollContainer = $MarginContainer/VBoxContainer/SkinSelection/ChoicePanel/VBoxContainer/ScrollContainer
 @onready var color_select_screen: VBoxContainer = $MarginContainer/VBoxContainer/SkinSelection/ChoicePanel/VBoxContainer/ScrollContainer/InnerContainer/ColorSelectContainer
 @onready var hat_select_screen: VBoxContainer = $MarginContainer/VBoxContainer/SkinSelection/ChoicePanel/VBoxContainer/ScrollContainer/InnerContainer/HatSelectContainer
 
@@ -47,7 +48,6 @@ func _ready() -> void:
 		else:
 			i+= 1
 			
-	fake_dog.set_skin(_current_dog, _current_skin)
 	dog_name.text = GlobalInputMap.dog_names[_current_dog];
 	fake_dog.set_hat(_current_hat)
 	
@@ -228,7 +228,7 @@ func _on_locked_item_pressed(item_id:String) -> void:
 		locked_message_title_label.text = tr("SKIN_LOCKED")
 		item = GlobalInputMap.dogs[_current_dog][item_id]
 	else:
-		Logging.error("Locked item '" +_considering_item + "' is not a hat or a skin for dog " + _current_dog + "!") 
+		Logging.error("Locked item '" + item_id + "' is not a hat or a skin for dog " + _current_dog + "!") 
 	
 	if item.price > GameSettings.total_treats:
 		locked_message_description_label.text = tr("ITEM_UNAFFORDABLE") % item.price
@@ -291,7 +291,7 @@ func _locked_container_back() -> void:
 		color_select_screen.visible = false
 		hat_select_screen.visible = true
 		
-	_find_button(color_select_screen.get_child(0), _current_skin)
+	#_find_button(color_select_screen.get_child(0), _current_skin)
 	
 	
 func _find_button(container, item_id: String) -> void:
@@ -332,7 +332,7 @@ func _confirm_choices() -> void:
 
 
 func _on_color_button_toggled(toggled_on: bool) -> void:
-	print("Toggled!")
+	scroll_container.scroll_vertical = 0
 	if toggled_on && !color_select_screen.visible:
 		color_select_screen.visible = true
 		hat_select_screen.visible = false
@@ -345,44 +345,33 @@ func _on_color_button_toggled(toggled_on: bool) -> void:
 
 func _on_left_arrow_pressed() -> void:
 	_visible_dog_index = _visible_dog_index-1 if _visible_dog_index >0 else GlobalInputMap.dogs.size()-1 
+	_try_change_dog()
+		
+	
+func _on_right_arrow_pressed() -> void:
+	_visible_dog_index = _visible_dog_index+1 if _visible_dog_index < GlobalInputMap.dogs.size()-1 else 0 
+	_try_change_dog()
+	
+func _try_change_dog() -> void:
 	var new_dog : String = GlobalInputMap.dogs.keys()[_visible_dog_index]
 	Logging.logMessage("Index: " + str(_visible_dog_index) + " Name: " + new_dog)
 	var skin_id = GlobalInputMap.dogs[new_dog].keys().front()
 	fake_dog.set_skin(new_dog, skin_id)
 	dog_name.text = GlobalInputMap.dog_names[new_dog];
-	
 	if GlobalInputMap.dogs[new_dog][skin_id].unlocked:
 		_current_dog = new_dog
 		_current_skin = GlobalInputMap.dogs[new_dog].keys().front()
 		_changes_made = true
 		_create_skin_buttons()
 		#color_button.button_pressed = true
+		if color_select_screen.visible:
+			scroll_container.scroll_vertical = 0
 		if locked_message_container.visible:
 			_locked_container_back()
 	else:
 		_on_locked_item_pressed(new_dog)
 		
 	
-func _on_right_arrow_pressed() -> void:
-	_visible_dog_index = _visible_dog_index+1 if _visible_dog_index < GlobalInputMap.dogs.size()-1 else 0 
-	var new_dog : String = GlobalInputMap.dogs.keys()[_visible_dog_index]
-	Logging.logMessage("Index: " + str(_visible_dog_index) + " Name: " + new_dog)
-	var skin_id = GlobalInputMap.dogs[new_dog].keys().front()
-	fake_dog.set_skin(new_dog, skin_id)
-	dog_name.text = GlobalInputMap.dog_names[new_dog];
-	if GlobalInputMap.dogs[new_dog][skin_id].unlocked:
-		_current_dog = new_dog
-		_current_skin = GlobalInputMap.dogs[new_dog].keys().front()
-		_changes_made = true
-		_create_skin_buttons()
-		#color_button.button_pressed = true
-		if locked_message_container.visible:
-			_locked_container_back()
-	else:
-		_considering_item = new_dog
-		_on_locked_item_pressed(new_dog)
-	
-
 func _on_close_button_pressed() -> void:
 	_confirm_choices()
 	UINavigator.force_back()

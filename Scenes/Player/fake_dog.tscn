@@ -9,7 +9,6 @@
 [ext_resource type="SpriteFrames" uid="uid://bdhta2cfuy4pa" path="res://Assets/Dogs/OutlinedDog/SF_TAILS-sheet.tres" id="7_1um0n"]
 [ext_resource type="SpriteFrames" uid="uid://b0d8ss37lqdgn" path="res://Assets/Dogs/OutlinedDog/SF_newdog_legsBACK_C.tres" id="8_ujly8"]
 
-
 [node name="FakeDog" type="Node2D" unique_id=137224374]
 texture_filter = 1
 script = ExtResource("1_lw5yh")

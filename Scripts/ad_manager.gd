@@ -21,6 +21,9 @@ var banner_ad_size = Vector2.ZERO
 enum AGE_GROUP {UNSPECIFIED,UNDER_13, UNDER_16, UNDER_18, ADULT}
 var user_age_group : AGE_GROUP
 var _current_size_y : float
+var max_retries = 3
+var consecutive_exceptions = 0
+
 @onready var orientation_change_timer :Timer = $OrientationChangeTimer
 
 var wait_consent: bool = true
@@ -268,9 +271,17 @@ func show_interstitial_ad() -> bool:
 
 func _on_admob_consent_form_failed_to_load(error_data: FormError) -> void:
 	Logging.error("Consent form failed to load! Status Code: " + str(error_data.get_code()) + ". Message: " + error_data.get_message())
-	admob.personalization_state = AdmobConfig.PersonalizationState.DISABLED
-	pass # Replace with function body.
-
+	consecutive_exceptions+=1
+	Logging.logMessage("Consecutive exceptions: " + str(consecutive_exceptions))
+	if consecutive_exceptions <= max_retries:
+		Logging.logMessage("Retrying updating consent info.")
+		admob.load_consent_form()
+	else:
+		Logging.warn("Maximum number of retries has been reached!")
+		consecutive_exceptions = 0
+		admob.personalization_state = AdmobConfig.PersonalizationState.DISABLED
+		on_admob_initialized.emit()
+	
 
 func _on_admob_consent_form_loaded() -> void:
 	Logging.logMessage("Consent form loaded! Showing...")
@@ -279,13 +290,21 @@ func _on_admob_consent_form_loaded() -> void:
 
 func _on_admob_consent_info_update_failed(error_data: FormError) -> void:
 	Logging.error("Error updating consent info! " + error_data.get_message())
-	pass # Replace with function body.
+	consecutive_exceptions+=1
+	Logging.logMessage("Consecutive exceptions: " + str(consecutive_exceptions))
+	if consecutive_exceptions <= max_retries:
+		Logging.logMessage("Retrying updating consent info.")
+		admob.update_consent_info()
+	else:
+		Logging.warn("Maximum number of retries has been reached!")
+		consecutive_exceptions = 0
+		on_admob_initialized.emit()
 
 
 func _on_admob_consent_info_updated() -> void:
 	Logging.logMessage("Consent info updated!")
 	check_consent_status()
-
+	
 
 func _on_admob_consent_form_dismissed(error_data: FormError) -> void:
 	Logging.logMessage("Consent form dismissed!" )
@@ -293,7 +312,7 @@ func _on_admob_consent_form_dismissed(error_data: FormError) -> void:
 	if not error_message.is_empty():
 		Logging.error(error_message)
 	admob.update_consent_info()
-
+	
 
 func _on_admob_interstitial_ad_dismissed_full_screen_content(_ad_info: AdInfo) -> void:
 	Logging.logMessage("Interstitial Ad Dismissed")

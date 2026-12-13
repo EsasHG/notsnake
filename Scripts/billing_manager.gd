@@ -61,6 +61,7 @@ func _on_connected():
 	
 
 func _on_disconnected():
+	Logging.logMessage("Disconnected from billing!")
 	pass
 	
 
@@ -68,6 +69,7 @@ func _on_connect_error(response_code: int, debug_message: String):
 	Logging.error("Error connecting to billing! Status: " + str(response_code) + " Message: " + debug_message)
 	consecutive_exceptions+=1
 	Logging.logMessage("Consecutive exceptions: " + str(consecutive_exceptions))
+	billing_client.get_connection_state()
 	if consecutive_exceptions <= max_retries:
 		Logging.logMessage("Retrying connection to billing manager.")
 		billing_client.start_connection()
@@ -76,15 +78,41 @@ func _on_connect_error(response_code: int, debug_message: String):
 
 
 func _on_query_product_details_response(query_result: Dictionary):
-	Logging.logMessage("Product details query success")
-	
-	if query_result.response_code == billing_client.BillingResponseCode.OK:
-		for available_product in query_result.product_details:
-			if available_product.product_id == remove_ads_id:
-				remove_ads_product = available_product
-				products_loaded = true
+	match query_result.response_code:
+		billing_client.BillingResponseCode.OK:
+			consecutive_exceptions = 0
+			Logging.logMessage("Product details query success")
+			for available_product in query_result.product_details:
+				if available_product.product_id == remove_ads_id:
+					remove_ads_product = available_product
+					products_loaded = true
 				update_popup()
-		checkLoadingFinished()
+			checkLoadingFinished()
+		BillingClient.BillingResponseCode.ITEM_UNAVAILABLE:
+			Logging.error("Querying product details responds with ITEM_UNAVAILABLE!")
+			Logging.error("response_code: "+ BillingClient.BillingResponseCode.find_key(query_result.response_code) + " debug_message: " + query_result.debug_message)
+			loading_finished.emit()
+		BillingClient.BillingResponseCode.FEATURE_NOT_SUPPORTED:
+			Logging.error("Querying product details responds with FEATURE_NOT_SUPPORTED!")
+			Logging.error("response_code: "+ BillingClient.BillingResponseCode.find_key(query_result.response_code) + " debug_message: " + query_result.debug_message)
+			loading_finished.emit()
+		BillingClient.BillingResponseCode.DEVELOPER_ERROR:
+			Logging.error("A developer error occured while querying product details!")
+			Logging.error("response_code: "+ BillingClient.BillingResponseCode.find_key(query_result.response_code) + " debug_message: " + query_result.debug_message)
+			loading_finished.emit()
+		_:
+			Logging.error("Product details query failed!")
+			Logging.error("response_code: "+ BillingClient.BillingResponseCode.find_key(query_result.response_code) + " debug_message: " + query_result.debug_message)
+			Logging.logMessage("Consecutive exceptions: " + str(consecutive_exceptions))
+			if consecutive_exceptions <= max_retries:
+				consecutive_exceptions+=1
+				Logging.logMessage("Retrying product details query...")
+				query_product_details()
+			else:
+				Logging.error("Max consecutive exceptions reached. Could not query product details.")
+				loading_finished.emit()
+			
+				
 	
 
 func _on_query_purchases_response(query_result: Dictionary):
@@ -227,6 +255,7 @@ func _on_purchase_updated(response: Dictionary):
 	if not response_ok:
 		Logging.error("Something went wrong with the purchase! Status: " + str(billing_client.BillingResponseCode.keys()[response.response_code]) + ". Message: " + response.debug_message)
 		no_ads_purchase_pending = false
+
 
 func _check_retry_purchase() -> void:
 	consecutive_exceptions+=1

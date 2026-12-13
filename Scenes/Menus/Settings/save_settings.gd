@@ -42,8 +42,11 @@ func _update_visuals() -> void:
 func _on_enable_cloud_pressed() -> void:
 	if GameSettings.userAuthenticated:
 		enable_cloud.disabled = true
+		SaveManager.cloud_save_enabled = true
 		SaveManager.game_saved.connect(_on_game_saved)
-		SaveManager.create_cloud_save()
+		if SaveManager.snapshotClient:
+			SaveManager.snapshotClient.snapshots_loaded.connect(_on_snapshots_loaded)
+		SaveManager._load_from_cloud()
 	else:
 		if GameSettings.signInClient:
 			#Also requires binding this control's back to open save settings again...
@@ -67,16 +70,20 @@ func try_signin() -> void:
 func _signin_result(is_authenticated:bool) -> void:
 	var popup:ButtonPopup = UINavigator.open_from_scene(BUTTON_POPUP,true,false,settings_screen._on_saves_pressed)
 	popup.title.text = tr("CLOUD_SIGN_IN")
+	popup.right_button.text = tr("BACK")
 	popup.right_button.pressed.connect(UINavigator.back)
+	popup.left_button.visible = false
+	popup.right_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER | Control.SIZE_EXPAND
 	if is_authenticated:
 		popup.description.text = tr("CLOUD_SIGN_IN_SUCCESS")
 	else:
 		popup.description.text = tr("CLOUD_SIGN_IN_FAILED")
-	
+		
 	
 func _on_disable_cloud_pressed() -> void:
 	SaveManager.cloud_settings_saved.connect(_on_cloud_settings_saved)
 	SaveManager.disable_cloud_saves()
+
 
 func _on_cloud_settings_saved(success:bool):
 	UINavigator.back()
@@ -91,6 +98,18 @@ func _on_cloud_settings_saved(success:bool):
 	SaveManager.cloud_settings_saved.disconnect(_on_cloud_settings_saved)
 
 
+func _on_snapshots_loaded(snapshots: Array[PlayGamesSnapshotMetadata]) -> void:
+	SaveManager.snapshotClient.snapshots_loaded.disconnect(_on_snapshots_loaded)
+	if snapshots.size() == 0:
+		SaveManager.create_cloud_save()
+	else:
+		UINavigator.back()
+		var popup:PopupContainer = UINavigator.open_from_scene(POPUP_MENU, true,false, settings_screen._on_saves_pressed)	
+		popup.title.text = tr("SAVE_CREATED")
+		popup.description.text = tr("SAVE_CREATED_DESCRIPTION")
+		_update_visuals()
+		
+	
 func _on_game_saved(success:bool, to_cloud:bool) -> void:
 	UINavigator.back()
 	var popup:PopupContainer = UINavigator.open_from_scene(POPUP_MENU, true,false, settings_screen._on_saves_pressed)
@@ -109,12 +128,36 @@ func _on_delete_saves_pressed() -> void:
 	var popup:ButtonPopup = UINavigator.open_from_scene(BUTTON_POPUP,true,false,settings_screen._on_saves_pressed)
 	popup.title.text = tr("CONFIRM_SAVE_DELETE")
 	popup.description.text = tr("CONFIRM_SAVE_DELETE_DESCRIPTION")
-	popup.left_button.text = tr("DELETE")
+	popup.left_button.text = tr("CONFIRM_SAVE_DELETE_BUTTON")
 	popup.left_button.theme_type_variation = "DangerButton"
-	popup.left_button.pressed.connect(SaveManager._delete_saves)
+	popup.left_button.pressed.connect(_on_delete_saves_confirmed)
 	popup.right_button.text = tr("BACK")
 	popup.right_button.pressed.connect(UINavigator.back)
 
+func _on_delete_saves_confirmed() -> void:
+	SaveManager.saves_deleted.connect(_on_saves_deleted, CONNECT_ONE_SHOT)
+	SaveManager._delete_saves()
+	
+func _on_saves_deleted(success:bool) -> void:
+	if success: 
+		var popup:ButtonPopup = UINavigator.open_from_scene(BUTTON_POPUP,true,true,settings_screen._on_saves_pressed)
+		popup.title.text = tr("SAVES_DELETED")
+		popup.description.text = tr("RESTART_GAME_DESCRIPTION")
+		popup.left_button.text = tr("QUIT")
+		popup.left_button.theme_type_variation = "DangerButton"
+		popup.left_button.pressed.connect(get_tree().quit)
+		popup.right_button.visible = false
+		popup.hide_back_button()
+	else: 
+		var popup:ButtonPopup = UINavigator.open_from_scene(BUTTON_POPUP,true,false,settings_screen._on_saves_pressed)
+		popup.title.text = tr("UNKNOWN_ERROR")
+		popup.description.text = tr("SAVE_DELETE_ERROR")
+		popup.left_button.text = tr("RETRY")
+		popup.left_button.theme_type_variation = "DangerButton"
+		popup.left_button.pressed.connect(_on_delete_saves_confirmed)
+		popup.right_button.text = tr("BACK")
+		popup.right_button.pressed.connect(UINavigator.back)
+	
 
 func _submenu_back() -> void:
 	ad_layout_container.visible = true

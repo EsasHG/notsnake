@@ -9,6 +9,9 @@ const BUTTON_THEME = preload("uid://caljym4n8ghq8")
 var timer : Timer
 var locales
 var current_locale = 0
+@onready var close_button: AudioButton = $OuterPanelContainer/CloseButton
+
+
 func _ready() -> void:
 	if GameSettings.language == "automatic":
 		timer = Timer.new()
@@ -45,3 +48,6 @@ func _set_language(locale) -> void:
 func _cycle_language() -> void:
 	current_locale = current_locale+1 if current_locale < locales.size()-1 else 0
 	TranslationServer.set_locale(locales[current_locale])
+
+func _hide_close_button() -> void: 
+	close_button.visible = false

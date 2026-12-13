@@ -192,7 +192,7 @@ func _on_main_menu_button_pressed() -> void:
 	loseMusic.stop()
 	GameSettings.mainMenu()
 	BGmusic.play()
-	queue_free()
+	queue_free.call_deferred()
 
 
 func _on_leaderboard_pressed() -> void:	

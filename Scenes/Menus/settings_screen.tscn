@@ -100,6 +100,7 @@ theme_type_variation = &"InnerContainer"
 theme_override_styles/panel = SubResource("StyleBoxFlat_q2fcu")
 
 [node name="SettingsScreen" type="VBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer" unique_id=1148790409]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -419,7 +420,6 @@ size_flags_vertical = 4
 tick_count = 11
 
 [node name="SaveSettings" type="VBoxContainer" parent="OuterPanelContainer/ScrollContainer/SettingsContainer" unique_id=852601711]
-visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4

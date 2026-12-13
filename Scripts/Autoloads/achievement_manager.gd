@@ -37,7 +37,7 @@ func _on_achievements_loaded(achievements: Array[PlayGamesAchievement]) -> void:
 	Logging.logMessage("Achievements loaded!")
 	achievementsCache = achievements
 	for map_name in GlobalInputMap.Maps:
-		if GlobalInputMap.Maps[map_name].high_score >= 20:
+		if GlobalInputMap.Maps[map_name].high_scores[Difficulty.difficulty] >= 20:
 			unlock_achievement(map_name)
 			
 

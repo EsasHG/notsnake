@@ -211,6 +211,7 @@ size_flags_horizontal = 4
 size_flags_vertical = 1
 theme = ExtResource("15_8dws6")
 theme_type_variation = &"HeaderMedium"
+theme_override_colors/font_color = Color(1, 0.45866668, 0.42000002, 1)
 theme_override_font_sizes/font_size = 45
 text = "NORMAL"
 horizontal_alignment = 1
@@ -384,40 +385,25 @@ script = ExtResource("13_vtepg")
 [node name="CloseButton" parent="AdLayoutContainer/TutorialQuestionContainer" unique_id=907585837 instance=ExtResource("17_fx838")]
 layout_mode = 2
 
-[node name="AdPanel" type="Panel" parent="AdLayoutContainer" unique_id=800514159]
-visible = false
-custom_minimum_size = Vector2(0, 130)
+[node name="MainButtons" type="VBoxContainer" parent="AdLayoutContainer" unique_id=880943489]
 layout_mode = 2
-size_flags_vertical = 8
-theme = ExtResource("15_8dws6")
-theme_type_variation = &"EmptyPanel"
-
-[node name="MainButtons" type="VBoxContainer" parent="." unique_id=880943489]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -199.0
-offset_top = -380.0
-offset_right = 199.0
-offset_bottom = -159.0
-grow_horizontal = 2
-grow_vertical = 0
-pivot_offset_ratio = Vector2(0.5, 0.5)
+size_flags_horizontal = 8
+size_flags_vertical = 6
+offset_transform_enabled = true
+offset_transform_position = Vector2(-70, 0)
+offset_transform_visual_only = false
 theme = ExtResource("15_8dws6")
 theme_type_variation = &"ButtonVBoxContainer"
 alignment = 1
 
-[node name="Start" type="Button" parent="MainButtons" unique_id=918679550]
+[node name="Start" type="Button" parent="AdLayoutContainer/MainButtons" unique_id=918679550]
 custom_minimum_size = Vector2(130, 50)
 layout_mode = 2
 theme = ExtResource("15_8dws6")
 text = "START"
 script = ExtResource("13_vtepg")
 
-[node name="SkinSelect" type="Button" parent="MainButtons" unique_id=939563164]
+[node name="SkinSelect" type="Button" parent="AdLayoutContainer/MainButtons" unique_id=939563164]
 custom_minimum_size = Vector2(130, 50)
 layout_mode = 2
 size_flags_vertical = 4
@@ -425,14 +411,14 @@ theme = ExtResource("15_8dws6")
 text = "EDIT_DOG"
 script = ExtResource("13_vtepg")
 
-[node name="Settings" type="Button" parent="MainButtons" unique_id=65590118]
+[node name="Settings" type="Button" parent="AdLayoutContainer/MainButtons" unique_id=65590118]
 custom_minimum_size = Vector2(130, 50)
 layout_mode = 2
 theme = ExtResource("15_8dws6")
 text = "SETTINGS"
 script = ExtResource("13_vtepg")
 
-[node name="Tutorial" type="Button" parent="MainButtons" unique_id=286064488]
+[node name="Tutorial" type="Button" parent="AdLayoutContainer/MainButtons" unique_id=286064488]
 custom_minimum_size = Vector2(130, 50)
 layout_mode = 2
 size_flags_vertical = 4
@@ -440,7 +426,7 @@ theme = ExtResource("15_8dws6")
 text = "HOW_TO_PLAY"
 script = ExtResource("13_vtepg")
 
-[node name="PurchaseAdRemoval" type="Button" parent="MainButtons" unique_id=2110596993]
+[node name="PurchaseAdRemoval" type="Button" parent="AdLayoutContainer/MainButtons" unique_id=2110596993]
 custom_minimum_size = Vector2(130, 50)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -450,7 +436,7 @@ theme_override_styles/normal = ExtResource("15_s0gno")
 text = "PURCHASE_AD_REMOVAL"
 script = ExtResource("16_8bdjp")
 
-[node name="Feedback" type="Button" parent="MainButtons" unique_id=518457150]
+[node name="Feedback" type="Button" parent="AdLayoutContainer/MainButtons" unique_id=518457150]
 visible = false
 custom_minimum_size = Vector2(130, 50)
 layout_mode = 2
@@ -458,13 +444,21 @@ theme = ExtResource("15_8dws6")
 text = "FEEDBACK_BUTTON"
 script = ExtResource("13_vtepg")
 
-[node name="Quit" type="Button" parent="MainButtons" unique_id=2066028076]
+[node name="Quit" type="Button" parent="AdLayoutContainer/MainButtons" unique_id=2066028076]
 custom_minimum_size = Vector2(130, 50)
 layout_mode = 2
 theme = ExtResource("15_8dws6")
 theme_type_variation = &"DangerButton"
 text = "QUIT"
 script = ExtResource("13_vtepg")
+
+[node name="AdPanel" type="Panel" parent="AdLayoutContainer" unique_id=800514159]
+visible = false
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+size_flags_vertical = 8
+theme = ExtResource("15_8dws6")
+theme_type_variation = &"EmptyPanel"
 
 [node name="Button" type="Button" parent="." unique_id=36558254]
 visible = false
@@ -507,9 +501,9 @@ texture = ExtResource("19_fx838")
 [connection signal="pressed" from="AdLayoutContainer/LevelSelectContainer/VBoxContainer/DifficultySelector/RightArrow" to="AdLayoutContainer/LevelSelectContainer/VBoxContainer/DifficultySelector" method="_on_right_arrow_pressed"]
 [connection signal="pressed" from="AdLayoutContainer/TutorialQuestionContainer/ScrollContainer/InnerContainer/VBoxContainer/HBoxContainer/Yes" to="." method="_on_tutorial_yes_pressed"]
 [connection signal="pressed" from="AdLayoutContainer/TutorialQuestionContainer/ScrollContainer/InnerContainer/VBoxContainer/HBoxContainer/No" to="." method="_on_no_pressed"]
-[connection signal="pressed" from="MainButtons/Start" to="." method="_on_start_button_pressed"]
-[connection signal="pressed" from="MainButtons/SkinSelect" to="." method="_on_skin_select_pressed"]
-[connection signal="pressed" from="MainButtons/Settings" to="." method="_on_settings_pressed"]
-[connection signal="pressed" from="MainButtons/Tutorial" to="." method="_on_tutorial_pressed"]
-[connection signal="pressed" from="MainButtons/Feedback" to="." method="_on_feedback_pressed"]
-[connection signal="pressed" from="MainButtons/Quit" to="." method="_on_quit_pressed"]
+[connection signal="pressed" from="AdLayoutContainer/MainButtons/Start" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="AdLayoutContainer/MainButtons/SkinSelect" to="." method="_on_skin_select_pressed"]
+[connection signal="pressed" from="AdLayoutContainer/MainButtons/Settings" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="AdLayoutContainer/MainButtons/Tutorial" to="." method="_on_tutorial_pressed"]
+[connection signal="pressed" from="AdLayoutContainer/MainButtons/Feedback" to="." method="_on_feedback_pressed"]
+[connection signal="pressed" from="AdLayoutContainer/MainButtons/Quit" to="." method="_on_quit_pressed"]

@@ -12,12 +12,12 @@ const SKIN_SELECTOR = preload("uid://c2dq68g2oqewv")
 @export var sign_in_button: TextureButton 
 @export var level_buttons: HFlowContainer
 @onready var tutorial_question_container: PanelContainer = $AdLayoutContainer/TutorialQuestionContainer
-@onready var buttons: VBoxContainer = $MainButtons
+@onready var buttons: VBoxContainer = $AdLayoutContainer/MainButtons
 @onready var level_select_container: PanelContainer = $AdLayoutContainer/LevelSelectContainer
 @onready var level_selected_sound: AudioStreamPlayer = get_tree().root.find_child("LevelSelected", true, false)
-@onready var start_button: Button = $MainButtons/Start
-@onready var settings_button: Button = $MainButtons/Settings
-@onready var quit_button: Button = $MainButtons/Quit
+@onready var start_button: Button = $AdLayoutContainer/MainButtons/Start
+@onready var settings_button: Button = $AdLayoutContainer/MainButtons/Settings
+@onready var quit_button: Button = $AdLayoutContainer/MainButtons/Quit
 @onready var locked_message_container: PanelContainer = $AdLayoutContainer/LockedMessageContainer
 @onready var locked_message_description: Label = $AdLayoutContainer/LockedMessageContainer/ScrollContainer/InnerContainer/VBoxContainer/DescriptionLabel
 @onready var logo: TextureRect = $Logo
@@ -52,7 +52,6 @@ func _ready() -> void:
 	tutorial_question_container.visible = false
 	logo.visible = true
 	
-	
 	start_button.visibility_changed.connect(func(): 
 			if start_button.visible:
 				start_button.grab_focus(true)
@@ -77,17 +76,18 @@ func check_play_in_animations() -> void:
 		UINavigator.open(buttons, false, true)
 	else:
 		buttons.visible = false
-		logo.scale = Vector2(0.3,0.3)
+		logo.offset_transform_scale = Vector2(0.3,0.3)
 		var tween_length : float = 0.35 
 		var logo_tween : Tween = get_tree().create_tween()
 		logo_tween.set_ease(Tween.EASE_OUT)
-		logo_tween.tween_property(logo,"scale",Vector2(1,1),tween_length).set_trans(Tween.TRANS_BACK)
+		
+		logo_tween.tween_property(logo,"offset_transform_scale",Vector2(1,1),tween_length).set_trans(Tween.TRANS_BACK)
 		await get_tree().create_timer(0.15).timeout
 		UINavigator.open(buttons, false, true)
-		buttons.scale = Vector2(0.3,0.3)
+		buttons.offset_transform_scale = Vector2(0.3,0.3)
 		var button_tween : Tween = get_tree().create_tween()
 		button_tween.set_ease(Tween.EASE_OUT)
-		button_tween.tween_property(buttons,"scale",Vector2(1,1),tween_length).set_trans(Tween.TRANS_BACK)
+		button_tween.tween_property(buttons,"offset_transform_scale",Vector2(1,1),tween_length).set_trans(Tween.TRANS_BACK)
 		#button_tween.finished.connect(UINavigator.open.bind(buttons,false, true))
 		
 
@@ -123,15 +123,21 @@ func _on_viewport_changed() -> void:
 	if GameSettings.viewport_mode == GameSettings.VIEWPORT_MODE.PORTRAIT:
 		logo.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP,Control.PRESET_MODE_KEEP_SIZE)
 		logo.position.y += 50
-		buttons.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM,Control.PRESET_MODE_KEEP_SIZE)
-		buttons.position.y -= 300
+		#buttons.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM,Control.PRESET_MODE_KEEP_SIZE)
+		buttons.offset_transform_position = Vector2(0,-70)
+		buttons.size_flags_horizontal = SIZE_SHRINK_CENTER
+		buttons.size_flags_vertical = SIZE_SHRINK_END | SIZE_EXPAND
+		#buttons.position.y -= 300
 		#buttons.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	else:
 		logo.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT,Control.PRESET_MODE_KEEP_SIZE)
 		logo.position.y += 50
-		buttons.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT,Control.PRESET_MODE_KEEP_SIZE)
-		#buttons.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-		buttons.position.x -= 100
+		#buttons.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT,Control.PRESET_MODE_KEEP_SIZE)
+		
+		buttons.offset_transform_position = Vector2(-70,0)
+		buttons.size_flags_horizontal = Control.SIZE_SHRINK_END 
+		buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER | SIZE_EXPAND#buttons.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+		#buttons.position.x -= 100
 
 ##TODO: do we need this method here?
 func _input(event: InputEvent) -> void:
