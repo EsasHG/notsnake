@@ -4,10 +4,8 @@ class_name AdLayout
 @onready var ad_panel: Panel = $AdPanel
 
 func _ready() -> void:
+	GameSettings.on_banner_ad_changed.connect(_on_banner_ad_changed)
 	if GameSettings.adManager and GameSettings.adManager.admob:
-		GameSettings.adManager.admob.banner_ad_opened.connect(_show_banner_panel)
-		GameSettings.adManager.admob.banner_ad_closed.connect(_hide_banner_panel)
-		GameSettings.on_banner_ad_changed.connect(_on_banner_ad_changed)
 		if GameSettings.adManager.banner_ad_showing:
 			_show_banner_panel()
 		else: 

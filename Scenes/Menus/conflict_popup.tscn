@@ -11,6 +11,12 @@ script = ExtResource("2_mi2t1")
 [node name="ScrollContainer" parent="OuterPanelContainer" parent_id_path=PackedInt32Array(1354738231) index="0" unique_id=910289530]
 custom_minimum_size = Vector2(610, 510)
 horizontal_scroll_mode = 0
+do_size_update = null
+max_size_landscape = null
+max_size_portrait = null
+scrollbar_size_x = null
+min_size_y = null
+padding = null
 
 [node name="TitleLabel" parent="OuterPanelContainer/ScrollContainer/InnerContainer/VBoxContainer" parent_id_path=PackedInt32Array(920526114) index="0" unique_id=368940186]
 text = "SAVE_CONFLICT_TITLE"
@@ -42,7 +48,15 @@ theme_type_variation = &"HeaderSmall"
 text = "LAST_MODIFIED"
 horizontal_alignment = 1
 
-[node name="ChooseButton" type="Button" parent="OuterPanelContainer/ScrollContainer/InnerContainer/VBoxContainer/HSplitContainer/LocalSaveContainer" index="2" unique_id=1108863032]
+[node name="TimePlayedLabel" type="Label" parent="OuterPanelContainer/ScrollContainer/InnerContainer/VBoxContainer/HSplitContainer/LocalSaveContainer" index="2" unique_id=686191052]
+layout_mode = 2
+size_flags_horizontal = 4
+theme = ExtResource("2_y1kef")
+theme_type_variation = &"HeaderSmall"
+text = "TIME_PLAYED"
+horizontal_alignment = 1
+
+[node name="ChooseButton" type="Button" parent="OuterPanelContainer/ScrollContainer/InnerContainer/VBoxContainer/HSplitContainer/LocalSaveContainer" index="3" unique_id=1108863032]
 layout_mode = 2
 text = "CONFLICT_SAVE_SELECT"
 script = ExtResource("4_mi2t1")
@@ -68,7 +82,15 @@ theme_type_variation = &"HeaderSmall"
 text = "LAST_MODIFIED"
 horizontal_alignment = 1
 
-[node name="ChooseButton" type="Button" parent="OuterPanelContainer/ScrollContainer/InnerContainer/VBoxContainer/HSplitContainer/ServerSaveContainer" index="2" unique_id=1012914861]
+[node name="TimePlayedLabel" type="Label" parent="OuterPanelContainer/ScrollContainer/InnerContainer/VBoxContainer/HSplitContainer/ServerSaveContainer" index="2" unique_id=13779179]
+layout_mode = 2
+size_flags_horizontal = 4
+theme = ExtResource("2_y1kef")
+theme_type_variation = &"HeaderSmall"
+text = "TIME_PLAYED"
+horizontal_alignment = 1
+
+[node name="ChooseButton" type="Button" parent="OuterPanelContainer/ScrollContainer/InnerContainer/VBoxContainer/HSplitContainer/ServerSaveContainer" index="3" unique_id=1012914861]
 layout_mode = 2
 text = "CONFLICT_SAVE_SELECT"
 script = ExtResource("4_mi2t1")

@@ -289,6 +289,7 @@ func _on_fb_verification_finished(_status, response) -> void:
 	
 
 func _on_fb_task_error(code, status, message) -> void:
+	
 	Logging.error("Purchase verification failed! Status code: " + str(code))
 	Logging.error("Status: " +  str(status))
 	Logging.error("Message: " +  str(message))

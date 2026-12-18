@@ -4,6 +4,9 @@ extends Node
 @onready var _mainGuiNode = get_tree().root.find_child("Gui", true, false)
 var _ui_stack : Array[UI_Helper]
 
+var _back_allowed : bool = true
+
+
 class UI_Helper:
 	var control : Control
 	var destroy_on_pop : bool = false
@@ -58,6 +61,9 @@ func open_from_scene(new_layer:PackedScene, hide_previous:bool = true, root:bool
 
 
 func back() -> bool:
+	if not _back_allowed:
+		return false
+		
 	var valid_removal = false
 	if !_cleanup() && _ui_stack.size() > 0:
 		if not _ui_stack.back().root:
@@ -72,6 +78,7 @@ func back() -> bool:
 		if _ui_stack.size() > 0:
 			_cleanup()
 	return valid_removal
+
 
 ## Removes a node, even if root = true
 func force_back() -> bool:
@@ -110,10 +117,11 @@ func _cleanup() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_released("Press"):
+	if event.is_action_released("Press") and _back_allowed:
 		var moved_back = back()
 		if moved_back and streamPlayer:
 			streamPlayer.play()	#is this ok?
+
 
 func add_callable(callable:Callable) -> void:
 	_ui_stack.back().callback = callable

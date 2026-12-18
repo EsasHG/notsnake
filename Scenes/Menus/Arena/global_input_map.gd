@@ -158,7 +158,7 @@ var dogs : Dictionary = {
 	"ALIEN" = {
 		"ALIEN_GREEN" = preload("uid://bxvacllhjybkq"),
 		"ALIEN_GRAY" = preload("uid://chbarb8107qt7"),
-		"ALIEN_ORANGE" = preload("uid://mj5soohr6vpb"),
+		#"ALIEN_ORANGE" = preload("uid://mj5soohr6vpb"),
 		"ALIEN_RED" = preload("uid://x5vmscx6o3dm"),
 		"ALIEN_PURPLE" = preload("uid://0a011ppj6k1o"),
 	}

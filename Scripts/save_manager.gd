@@ -8,6 +8,8 @@ signal age_group_saved(success:bool)
 signal cloud_settings_saved(success:bool)
 signal saves_deleted(success:bool)
 
+var loaded_snapshot: PlayGamesSnapshot = null
+
 const LOCAL_SAVE_FILE = "user://cloud_save.save"
 const CLOUD_SETTINGS_FILE = "user://cloud_settings.save"
 const AGE_GROUP_FILE = "user://age_group.save"
@@ -32,13 +34,15 @@ var _loaded_time_played : int = 0
 func _init() -> void:
 	_load_cloud_settings()
 
+
 func _ready() -> void:
-	#GameSettings.signInClient.user_authenticated.connect(_on_user_authenticated)	
+	#GameSettings.signInClient.user_authenticated.connect(_on_user_authenticated)
 	if snapshotClient:
-		snapshotClient.snapshots_loaded.connect(_on_snapshots_loaded)
-		snapshotClient.game_loaded.connect(_on_game_loaded)
+		#snapshotClient.snapshots_loaded.connect(_on_snapshots_loaded)
+		#snapshotClient.game_loaded.connect(_on_snapshot_loaded)
 		snapshotClient.game_saved.connect(_on_game_saved)
 		snapshotClient.conflict_emitted.connect(_on_conflict)
+		
 	_time_started = Time.get_unix_time_from_system()
 	_load_age_group()
 	 
@@ -118,11 +122,29 @@ func show_cloud_saves() -> void:
 
 func load_game() -> bool:
 	var success: bool = false
-	if cloud_save_enabled:
-		success = _load_from_cloud()
-	if ! success:
+	if cloud_save_enabled and snapshotClient:
+		_load_snapshots()
+		var snapshots = await snapshotClient.snapshots_loaded
+		var snapshotMetadata : PlayGamesSnapshotMetadata = _check_snapshots(snapshots)
+		if snapshotMetadata != null:
+			snapshotClient.load_game(snapshotMetadata.unique_name)
+			var snapshot = await snapshotClient.game_loaded
+			if snapshot != null:
+				loaded_snapshot = snapshot
+				_save_file_name = snapshot.metadata.unique_name
+				_save_file_description = snapshot.metadata.description
+				_loaded_time_played = snapshot.metadata.played_time
+				set_save_content(bytes_to_var(snapshot.content))
+				success = true
+				_files_loaded.emit(true)
+	if !success:
 		success = _load_from_local()
 	return success
+		
+func set_save_content(save: Dictionary) -> void:
+	_set_settings_save_content(save["settings"])
+	_set_score_save_content(save["scores"])
+	_set_unlocks_save_content(save["unlocks"])
 		
 
 func save_game() -> void:
@@ -155,38 +177,39 @@ func _delete_saves() -> void:
 	saves_deleted.emit(true)
 
 
-func _load_from_cloud() -> bool:
-	if snapshotClient:
-		snapshotClient.load_snapshots(_force_cloudsave_reload)
-		_force_cloudsave_reload = false
-		last_cloud_load = Time.get_ticks_msec()
-		return true
-	else:
-		Logging.error("snapshotClient is unavaliable! Could not load save file from snapshotClient.")
-		return false
-		
+func _load_snapshots() -> void:
+	snapshotClient.load_snapshots(_force_cloudsave_reload)
+	_force_cloudsave_reload = false
+	last_cloud_load = Time.get_ticks_msec()
+	
 	
 func _load_from_local() -> bool: 
+	var save: Dictionary = _load_local_file()
+	if not save.is_empty():
+		_set_settings_save_content(save["settings"])
+		if save.has("scores"):
+			_set_score_save_content(save["scores"])
+		elif save.has("highScores"):
+			_set_score_save_content(save["highScores"])
+		_set_unlocks_save_content(save["unlocks"])
+		_files_loaded.emit(true)
+		return true
+	else:
+		_files_loaded.emit(false)
+		return true
+		
+
+func _load_local_file() -> Dictionary:
 	Logging.logMessage("Looking for locally saved file.")
-	var result : bool
 	var save_file = FileAccess.open(LOCAL_SAVE_FILE, FileAccess.READ)
 	if save_file == null:
-		Logging.error("Error opening file user://cloud_save.save: " + error_string(FileAccess.get_open_error()))
-		result = false
+		Logging.error("Error opening file '" + LOCAL_SAVE_FILE + "' " + error_string(FileAccess.get_open_error()))
+		return {}
 	else:
 		var buffer = save_file.get_buffer(save_file.get_length())
 		var node_data : Dictionary = bytes_to_var(buffer)
-		_set_settings_save_content(node_data["settings"])
-		if node_data.has("scores"):
-			_set_score_save_content(node_data["scores"])
-		elif node_data.has("highScores"):
-			_set_score_save_content(node_data["highScores"])
-			
-		_set_unlocks_save_content(node_data["unlocks"])
-		result = true
-	_files_loaded.emit(result)
-	return result
-	
+		return node_data
+		
 
 func _get_settings_save_content() -> Dictionary:
 	var settings = {
@@ -320,27 +343,52 @@ func _get_unlocks_save_content() -> Dictionary:
 func _set_unlocks_save_content(node_data: Dictionary) -> void:
 	if node_data.has("unlocked_maps"):
 		var unlocked_maps : Array = node_data["unlocked_maps"]
-		for map in unlocked_maps:
-			if GlobalInputMap.Maps.has(map):
+		for map in GlobalInputMap.Maps:
+			if unlocked_maps.has(map):
 				GlobalInputMap.Maps[map].unlocked = true
+			else:
+				GlobalInputMap.Maps[map].unlocked = false
+				
+		#for map in unlocked_maps:
+			#if GlobalInputMap.Maps.has(map):
+				#GlobalInputMap.Maps[map].unlocked = true
+	
 	
 	if node_data.has("unlocked_hats"):
 		var unlocked_hats : Array = node_data["unlocked_hats"]
-		for hat in unlocked_hats:
-			GlobalInputMap.hats[hat].unlocked = true
-			
+		for hat in GlobalInputMap.hats:
+			if unlocked_hats.has(hat):
+				GlobalInputMap.hats[hat].unlocked = true
+			else:
+				GlobalInputMap.hats[hat].unlocked = false
+
+		#for hat in unlocked_hats:
+			#GlobalInputMap.hats[hat].unlocked = true
+
+
 	if node_data.has("unlocked_skins"):
 		var unlocked_skins:Array = node_data["unlocked_skins"]
-		for skin:String in unlocked_skins:
-			var dog_id = skin.get_slice("/",0)
-			var skin_id = skin.get_slice("/",1)
-			if GlobalInputMap.dogs.has(dog_id):
-				if GlobalInputMap.dogs[dog_id].has(skin_id):
-					GlobalInputMap.dogs[dog_id][skin_id].unlocked = true
-				else:
-					Logging.warn("Invalid skin found in save: " + skin_id + " for dog " + dog_id)
+		for dog in GlobalInputMap.dogs:
+			if unlocked_skins.has(dog):
+				GlobalInputMap.dogs[dog][GlobalInputMap.dogs[dog].keys().front()].unlocked = true
 			else:
-				Logging.warn("Invalid dog found in save: " + dog_id)
+				for skin in GlobalInputMap.dogs[dog]:
+					var combined = dog + "/" +skin
+					if unlocked_skins.has(combined):
+						GlobalInputMap.dogs[dog][skin].unlocked = true
+					else:
+						GlobalInputMap.dogs[dog][skin].unlocked = false
+						
+		#for skin:String in unlocked_skins:
+			#var dog_id = skin.get_slice("/",0)
+			#var skin_id = skin.get_slice("/",1)
+			#if GlobalInputMap.dogs.has(dog_id):
+				#if GlobalInputMap.dogs[dog_id].has(skin_id):
+					#GlobalInputMap.dogs[dog_id][skin_id].unlocked = true
+				#else:
+					#Logging.warn("Invalid skin found in save: " + skin_id + " for dog " + dog_id)
+			#else:
+				#Logging.warn("Invalid dog found in save: " + dog_id)
 
 
 func _create_save_content() -> PackedByteArray:
@@ -355,49 +403,45 @@ func _create_save_content() -> PackedByteArray:
 	return var_to_bytes(save)
 	
 
-func _on_snapshots_loaded(snapshots: Array[PlayGamesSnapshotMetadata]) -> void:
+func _check_snapshots(snapshots: Array[PlayGamesSnapshotMetadata]) -> PlayGamesSnapshotMetadata:
 	match snapshots.size():
 		0:
 			Logging.logMessage("No snapshots found! Disabling cloud saves.")
 			cloud_save_enabled = false
 			_save_cloud_settings()
-			_load_from_local()
+			#_load_from_local()
+			return null
 		1: 
 			_save_file_name = snapshots.back().unique_name
 			_save_file_description = snapshots.back().description
-			snapshotClient.load_game(_save_file_name)
+			return snapshots.back()
+			#snapshotClient.load_game(_save_file_name)
 		_:
 			Logging.error("Multiple snapshots found! Deleting unexpected snapshots... " + _save_file_name)
-
 			var snapshot_to_load : PlayGamesSnapshotMetadata = null
 			for s in snapshots:
 				if s.unique_name != _save_file_name:
 					Logging.warn("Deleting snapshot " + s.unique_name + ". ID: " + s.snapshot_id)
-					
 					snapshotClient.delete_snapshot(s.snapshot_id)
 				else:
 					snapshot_to_load = s
-			if snapshot_to_load == null :
-				Logging.error("Could not find snapshot with name " + _save_file_name)
-				_load_from_local()
-			else:
-				snapshotClient.load_game(snapshot_to_load.unique_name)
-		
+			return snapshot_to_load
 
-func _on_game_loaded(snapshot: PlayGamesSnapshot) -> void:
-	var save : Dictionary
-	if snapshot == null:
-		Logging.warn("Cloud snapshot not found! Looking for locally saved file.")
-		_load_from_local()
-	else:
-		_save_file_name = snapshot.metadata.unique_name
-		_save_file_description = snapshot.metadata.description
-		_loaded_time_played = snapshot.metadata.played_time
-		save = bytes_to_var(snapshot.content)
-		_set_settings_save_content(save["settings"])
-		_set_score_save_content(save["scores"])
-		_set_unlocks_save_content(save["unlocks"])
-		_files_loaded.emit(true)
+
+#func _on_snapshot_loaded(snapshot: PlayGamesSnapshot) -> void:
+	#var save : Dictionary
+	#if snapshot == null:
+		#Logging.warn("Cloud snapshot not found! Looking for locally saved file.")
+		#_load_from_local()
+	#else:
+		#_save_file_name = snapshot.metadata.unique_name
+		#_save_file_description = snapshot.metadata.description
+		#_loaded_time_played = snapshot.metadata.played_time
+		#save = bytes_to_var(snapshot.content)
+		#_set_settings_save_content(save["settings"])
+		#_set_score_save_content(save["scores"])
+		#_set_unlocks_save_content(save["unlocks"])
+		#_files_loaded.emit(true)
 	
 
 func _save_to_cloud() -> bool:
@@ -453,15 +497,20 @@ func _on_conflict(conflict: PlayGamesSnapshotConflict) -> void:
 	var popup: ConflictPopup  = UINavigator.open_from_scene(CONFLICT_POPUP)
 	popup.local_save_title.text =  conflict.conflicting_snapshot.metadata.description
 	var local_modified_time = Time.get_datetime_dict_from_unix_time(conflict.conflicting_snapshot.metadata.last_modified_timestamp)
-	popup.local_save_time.text = tr("LAST_MODIFIED") + "\n" +  Time.get_datetime_string_from_datetime_dict(local_modified_time,true)
+	popup.local_save_time.text = Time.get_datetime_string_from_datetime_dict(local_modified_time,true)
+	var time_played = conflict.conflicting_snapshot.metadata.played_time
+	popup.local_time_played.text = ms_to_string(time_played)
 	popup.choose_local_button.pressed.connect(_local_save_chosen)
 	
 	popup.server_save_title.text =  conflict.server_snapshot.metadata.description
 	var server_modified_time = Time.get_datetime_dict_from_unix_time(conflict.server_snapshot.metadata.last_modified_timestamp)
-	popup.server_save_time.text = tr("LAST_MODIFIED") + "\n" +  Time.get_datetime_string_from_datetime_dict(server_modified_time,true)
+	popup.server_save_time.text = Time.get_datetime_string_from_datetime_dict(server_modified_time,true)
+	time_played = conflict.server_snapshot.metadata.played_time
+	popup.server_time_played.text = ms_to_string(time_played)
 	popup.choose_server_button.pressed.connect(_server_save_chosen)
 	
-
+	 
+	
 func _local_save_chosen() -> void:
 	Logging.logMessage("User chose to keep local save file!")
 	if _conflict == null:
@@ -488,3 +537,17 @@ func _server_save_chosen() -> void:
 		else: 
 			snapshot_to_save = _conflict.conflicting_snapshot
 		snapshotClient.save_game(snapshot_to_save.metadata.unique_name, snapshot_to_save.metadata.description,snapshot_to_save.content)
+
+
+func ms_to_string(ms:int) -> String:
+	var time_string = ""
+	var seconds = floori(ms/1000.0)
+	var minutes = floori(seconds/60)
+	seconds = floori(seconds)%60
+	var hours = floori(minutes/60)
+	minutes = floori(minutes)%60
+	if hours > 0:
+		time_string = str(hours) + "h "
+	time_string += str(minutes) + "m " + str(seconds) + "s"
+	return time_string
+	

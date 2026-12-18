@@ -142,5 +142,5 @@ body_offset = Vector2(0, -16.105)
 butt_offset = Vector2(0, -30.945)
 tail_offset = Vector2(-1, -12)
 icon = ExtResource("4_qu1fu")
-price = 100
+price = 200
 metadata/_custom_type_script = "uid://b7y2kj325h7uv"

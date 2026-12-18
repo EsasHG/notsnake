@@ -19,8 +19,6 @@ func _ready() -> void:
 		update_size()
 		child.resized.connect(update_size)
 		GameSettings.on_viewportChanged.connect(update_size)
-		GameSettings.adManager.admob.banner_ad_opened.connect(update_size)
-		GameSettings.adManager.admob.banner_ad_closed.connect(update_size)
 		GameSettings.on_banner_ad_changed.connect(update_size)
 	
 	
@@ -32,7 +30,7 @@ func update_size() -> void:
 	else:
 		max_y = max_size_landscape
 	#Logging.logMessage("max y: " + str(max_y))
-	if GameSettings.adManager.banner_ad_showing:
+	if GameSettings.adManager and GameSettings.adManager.banner_ad_showing:
 		var banner_y = GameSettings.adManager.banner_ad_size.y
 		max_y -= banner_y
 	if not is_instance_valid(child):
