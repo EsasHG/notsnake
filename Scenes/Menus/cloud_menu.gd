@@ -29,7 +29,7 @@ func _on_game_saved(success:bool, to_cloud:bool) -> void:
 	var popup:PopupContainer = UINavigator.open_from_scene(POPUP_MENU, true,false, UINavigator.back)
 	if not to_cloud:
 		popup.title.text = tr("SAVE_CREATE_ERROR")
-		popup.description.text = tr("SAVE_CREATE_UNKNOWN_ERROR_DESCRIPTION")
+		popup.description.text = tr("UNKNOWN_ERROR")
 	elif success:
 		popup.title.text = tr("SAVE_CREATED")
 		popup.description.text = tr("SAVE_CREATED_DESCRIPTION")

@@ -34,9 +34,7 @@ func _ready() -> void:
 	var player_spawner = get_tree().root.find_child(PLAYER_SPAWN_NAME,true,false)
 	player_spawner.player_spawned.connect(_player_spawned)
 	if GameSettings.adManager and GameSettings.adManager.banner_ad_showing:
-		print("Ad dimension: ",GameSettings.adManager.admob.get_banner_dimension())
 		_banner_ad_dimension = GameSettings.adManager.admob.get_banner_dimension_in_pixels()
-		print("Ad dimension in pixels: ",GameSettings.adManager.admob.get_banner_dimension_in_pixels())
 	
 	
 func _process(_delta: float) -> void:

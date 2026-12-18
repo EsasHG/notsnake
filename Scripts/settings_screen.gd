@@ -25,7 +25,7 @@ func _ready() -> void:
 	else:
 		achievements_button.visible = false
 		leaderboards_button.visible = false
-	if GameSettings.age_group >= AdManager.AGE_GROUP.UNDER_16:
+	if GameSettings.adManager and GameSettings.age_group >= AdManager.AGE_GROUP.UNDER_16 :
 		consent_form_button.visible = true
 	else:
 		consent_form_button.visible = false
@@ -76,7 +76,8 @@ func _on_credits_pressed() -> void:
 
 
 func _on_consent_form_button_pressed() -> void:
-	GameSettings.adManager.show_consent_form()
+	if GameSettings.adManager:
+		GameSettings.adManager.show_consent_form()
 
 
 func _on_language_select_pressed() -> void:
