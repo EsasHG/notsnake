@@ -48,27 +48,27 @@ func set_age_group(age_group : AGE_GROUP) -> void:
 	#admob.reset_consent_info()
 	user_age_group = age_group
 	match age_group:
-		AGE_GROUP.UNSPECIFIED: 
-			admob.max_ad_content_rating = AdmobConfig.ContentRating.G
-			admob.under_age_of_consent = AdmobConfig.TagForUnderAgeOfConsent.TRUE
-			admob.personalization_state = AdmobConfig.PersonalizationState.DISABLED
-		AGE_GROUP.UNDER_13:
-			admob.max_ad_content_rating = AdmobConfig.ContentRating.G
-			admob.under_age_of_consent = AdmobConfig.TagForUnderAgeOfConsent.TRUE
-			admob.personalization_state = AdmobConfig.PersonalizationState.DISABLED
+		AGE_GROUP.UNSPECIFIED, AGE_GROUP.UNDER_13: 
+			admob.set_max_ad_content_rating(AdmobConfig.ContentRating.G)
+			admob.set_under_age_of_consent(AdmobConfig.TagForUnderAgeOfConsent.TRUE)
+			admob.set_personalization_state(AdmobConfig.PersonalizationState.DISABLED)
+			admob.set_child_directed(AdmobConfig.TagForChildDirectedTreatment.TRUE)
 		AGE_GROUP.UNDER_16:
-			admob.max_ad_content_rating = AdmobConfig.ContentRating.T
-			admob.under_age_of_consent = AdmobConfig.TagForUnderAgeOfConsent.TRUE
-			admob.personalization_state = AdmobConfig.PersonalizationState.DISABLED
+			admob.set_max_ad_content_rating(AdmobConfig.ContentRating.T)
+			admob.set_under_age_of_consent(AdmobConfig.TagForUnderAgeOfConsent.TRUE)
+			admob.set_personalization_state(AdmobConfig.PersonalizationState.DISABLED)
+			admob.set_child_directed(AdmobConfig.TagForChildDirectedTreatment.TRUE)
 		AGE_GROUP.UNDER_18:
-			admob.max_ad_content_rating = AdmobConfig.ContentRating.T
-			admob.under_age_of_consent = AdmobConfig.TagForUnderAgeOfConsent.FALSE
+			admob.set_max_ad_content_rating(AdmobConfig.ContentRating.T)
+			admob.set_under_age_of_consent(AdmobConfig.TagForUnderAgeOfConsent.FALSE)
+			admob.set_personalization_state(AdmobConfig.PersonalizationState.DISABLED)
+			admob.set_child_directed(AdmobConfig.TagForChildDirectedTreatment.TRUE)
 		AGE_GROUP.ADULT:
-			admob.max_ad_content_rating = AdmobConfig.ContentRating.MA
-			admob.under_age_of_consent = AdmobConfig.TagForUnderAgeOfConsent.FALSE
+			admob.set_max_ad_content_rating(AdmobConfig.ContentRating.MA)
+			admob.set_under_age_of_consent(AdmobConfig.TagForUnderAgeOfConsent.FALSE)
+			admob.set_child_directed(AdmobConfig.TagForChildDirectedTreatment.FALSE)
 	check_consent_status()
 			
-	
 
 func initialize() -> void:
 	if !admob_initialized:
@@ -279,7 +279,7 @@ func _on_admob_consent_form_failed_to_load(error_data: FormError) -> void:
 	else:
 		Logging.warn("Maximum number of retries has been reached!")
 		consecutive_exceptions = 0
-		admob.personalization_state = AdmobConfig.PersonalizationState.DISABLED
+		admob.set_personalization_state(AdmobConfig.PersonalizationState.DISABLED)
 		on_admob_initialized.emit()
 	
 
