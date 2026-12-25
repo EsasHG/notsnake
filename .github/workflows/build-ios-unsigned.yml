@@ -23,6 +23,7 @@ jobs:
         with:
           version: ${{ env.GODOT_VERSION }}
           use-dotnet: false # Change to true if using C#
+          include-templates: true
 
       - name: Export Xcode Project (Debug)
         run: |
