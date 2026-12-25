@@ -1,92 +1,56 @@
-name: Build iOS (unsigned IPA)
+name: Build Debug iOS IPA (Unsigned)
 
-# Run on every push to ios-dev + on demand (workflow_dispatch)
 on:
-  push:
-    branches: [ios-dev]
   workflow_dispatch:
+  push:
+    branches: [ ios-dev ]
 
 env:
-  # ----- project-specific knobs -----
-  GODOT_VERSION: 4.7.1-stable # dont forget update export templates if bumping this version
-  IOS_PRESET:    iOS          # export-preset name in Godot
-  NAME:          ${{ github.event.repository.name }}
-  # speed: stop brew from auto-updating every run
-  HOMEBREW_NO_AUTO_UPDATE: 1
+  GODOT_VERSION: "4.7.1-stable" # Match your Godot version
+  PROJECT_NAME: "LoopDog" # No spaces
+  PROJECT_PATH: "." # Folder containing project.godot
 
 jobs:
   build-ios:
-    runs-on: macos-14      # Apple Silicon runner w/ Xcode 16
-    timeout-minutes: 30
+    runs-on: macos-latest
 
     steps:
-    # 0. Pull repo
-    - name: Checkout
-      uses: actions/checkout@v4
-      with:
-        lfs: true 
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    # 1. Get headless Godot
-    - name: Download Godot headless
-      run: |
-        curl -L \
-          "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.universal.zip" \
-          -o godot.zip
-        unzip -q godot.zip -d godot
-        
-    # 2. Copy iOS export template from repo folder
-    #    TODO: To save some bandwidth, I decided to store export template in the repository. (180 MB vs over 1 GB)
-    #    The ios.zip template must be stored in folder called export_templates/{godot-version}/
-    #    The godot version uses a dash in the name but export template uses a dot.
-    #    E.g.: /export_templates/4.4.1.stable/ios.zip
-    - name: Install iOS export template
-      run: |
-        templates_root="$HOME/Library/Application Support/Godot/export_templates"
-        mkdir -p "$templates_root"
-        cp -R "export_templates/." "$templates_root/"
+      - name: Setup Godot and Export Templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false # Change to true if using C#
 
-    # 3. Export preset -> Xcode project
-    #    TODO: In addition to other mandatory fields (try running the export locally first),
-    #    you need to enable `application/export_project_only=true` and `application/delete_old_export_files_unconditionally=true`.
-    #    You can find these options in Advanced Options.
-    - name: Export to Xcode project
-      run: |
-        mkdir -p build/ios
-        godot/Godot.app/Contents/MacOS/Godot --headless --path . \
-          --export-release "${IOS_PRESET}" build/ios/${NAME}.xcodeproj
+      - name: Export Xcode Project (Debug)
+        run: |
+          mkdir -p build/xcode
+          godot --headless --path "${{ env.PROJECT_PATH }}" --export-debug "iOS" "$PWD/build/xcode/${{ env.PROJECT_NAME }}.xcodeproj"
 
-    # 4. Build unsigned archive (mirrors mak448a/build-ios)
-    - name: xcodebuild archive (unsigned)
-      run: |
-        xcodebuild archive \
-          -project build/ios/${NAME}.xcodeproj \
-          -scheme "${NAME}" \
-          -archivePath build/ios/App.xcarchive \
-          -configuration Release \
-          CODE_SIGN_STYLE=Manual \
-          CODE_SIGN_IDENTITY="" \
-          PROVISIONING_PROFILE_SPECIFIER="" \
-          CODE_SIGNING_REQUIRED=NO \
-          CODE_SIGNING_ALLOWED=NO \
-          | xcpretty
+      - name: Build Unsigned .app with xcodebuild
+        run: |
+          xcodebuild \
+            -project "build/xcode/${{ env.PROJECT_NAME }}.xcodeproj" \
+            -scheme "${{ env.PROJECT_NAME }}" \
+            -configuration Debug \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/derived \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
 
-    # 5. Package .ipa
-    - name: Package IPA
-      run: |
-        cd build/ios
-        mkdir -p Payload
-        cp -R App.xcarchive/Products/Applications/*.app Payload/
-        zip -r "${NAME}.ipa" Payload
-        mv "${NAME}.ipa" ../../
+      - name: Package .app into Unsigned .ipa
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -r "build/derived/Build/Products/Debug-iphoneos/${{ env.PROJECT_NAME }}.app" build/ipa/Payload/
+          cd build/ipa
+          zip -r "${{ env.PROJECT_NAME }}-debug.ipa" Payload
 
-    # 6. Publish artifact
-    - name: Upload IPA artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: unsigned-ipa
-        path: ${{ env.NAME }}.ipa
-        retention-days: 14
-        
-    # TODO: Now you can download the build from the pipeline and use a sideload store to 
-    #    load it to your iPhone/iPad. You can use AltStore classic, for example.
-    #    You can follow the guide for VCMI - https://vcmi.eu/players/Installation_iOS/
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-debug-ipa
+          path: build/ipa/${{ env.PROJECT_NAME }}-debug.ipa
