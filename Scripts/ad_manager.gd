@@ -29,6 +29,8 @@ var consecutive_exceptions = 0
 var wait_consent: bool = true
 
 func _ready() -> void:
+	admob.set_max_ad_content_rating(AdmobConfig.ContentRating.G)
+	
 	GameSettings.on_viewportChanged.connect(_on_viewport_size_changed)
 	orientation_change_timer.timeout.connect(setup_banner_ad)
 	banner_background.visible = false
@@ -47,24 +49,21 @@ func set_age_group(age_group : AGE_GROUP) -> void:
 	#Logging.error("WARNING: Resetting consent info! Should never be done outside of testing.")
 	#admob.reset_consent_info()
 	user_age_group = age_group
+	
 	match age_group:
 		AGE_GROUP.UNSPECIFIED, AGE_GROUP.UNDER_13: 
-			admob.set_max_ad_content_rating(AdmobConfig.ContentRating.G)
 			admob.set_under_age_of_consent(AdmobConfig.TagForUnderAgeOfConsent.TRUE)
 			admob.set_personalization_state(AdmobConfig.PersonalizationState.DISABLED)
 			admob.set_child_directed(AdmobConfig.TagForChildDirectedTreatment.TRUE)
 		AGE_GROUP.UNDER_16:
-			admob.set_max_ad_content_rating(AdmobConfig.ContentRating.T)
 			admob.set_under_age_of_consent(AdmobConfig.TagForUnderAgeOfConsent.TRUE)
 			admob.set_personalization_state(AdmobConfig.PersonalizationState.DISABLED)
 			admob.set_child_directed(AdmobConfig.TagForChildDirectedTreatment.TRUE)
 		AGE_GROUP.UNDER_18:
-			admob.set_max_ad_content_rating(AdmobConfig.ContentRating.T)
 			admob.set_under_age_of_consent(AdmobConfig.TagForUnderAgeOfConsent.FALSE)
 			admob.set_personalization_state(AdmobConfig.PersonalizationState.DISABLED)
 			admob.set_child_directed(AdmobConfig.TagForChildDirectedTreatment.TRUE)
 		AGE_GROUP.ADULT:
-			admob.set_max_ad_content_rating(AdmobConfig.ContentRating.MA)
 			admob.set_under_age_of_consent(AdmobConfig.TagForUnderAgeOfConsent.FALSE)
 			admob.set_child_directed(AdmobConfig.TagForChildDirectedTreatment.FALSE)
 	check_consent_status()
