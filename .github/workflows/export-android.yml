@@ -25,7 +25,7 @@ jobs:
         uses: dawidd6/action-download-artifact@v6
         with:
           workflow: build-template.yml
-          name: godot-android-encrypted-template
+          name: godot-4.7.1-android-gradle-template
           path: custom_templates/
 
       - name: Install Custom Gradle Build Template into Project
