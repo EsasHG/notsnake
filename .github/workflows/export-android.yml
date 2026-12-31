@@ -1,0 +1,64 @@
+name: Export Encrypted Android AAB (Gradle)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+env:
+  EXPORT_PRESET: "Android" # Must match your preset name in export_presets.cfg
+  OUTPUT_PATH: "build/game.aab"
+
+jobs:
+  export-android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.7.1
+    steps:
+      - name: Checkout Game Repo
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Download Encrypted Gradle Template
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          workflow: build-template.yml
+          name: godot-android-encrypted-template
+          path: custom_templates/
+
+      - name: Install Custom Gradle Build Template into Project
+        run: |
+          rm -rf android/build
+          mkdir -p android/build
+          unzip -q custom_templates/android_source.zip -d android/build
+
+      - name: Decode Release Keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p /root/.android
+          echo "$KEYSTORE_B64" | base64 --decode > /root/.android/release.keystore
+
+      - name: Inject Encryption Key into export_presets.cfg
+        env:
+          AES_KEY: ${{ secrets.GODOT_ENCRYPTION_KEY }}
+        run: |
+          sed -i "s|script_encryption_key=\"\"|script_encryption_key=\"$AES_KEY\"|g" export_presets.cfg
+
+      - name: Build & Sign Android Release via Gradle
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: /root/.android/release.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p build
+          godot --headless --import
+          godot --headless --export-release "$EXPORT_PRESET" "$OUTPUT_PATH"
+
+      - name: Upload Signed AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-android-aab
+          path: ${{ env.OUTPUT_PATH }}
